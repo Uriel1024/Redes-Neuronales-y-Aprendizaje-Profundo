@@ -1,0 +1,224 @@
+% !TeX spellcheck = es_ES
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage{hyperref}
+
+\hypersetup{
+	colorlinks=true,
+	linkcolor=black,
+	urlcolor=blue,
+	citecolor=blue
+}
+
+\newcommand{\hrules}{\rule{\linewidth}{0.5mm}}
+
+\begin{document}
+	
+	\begin{titlepage}
+		\centering
+		
+		\begin{minipage}{0.2\textwidth}
+			\begin{flushleft}
+				\includegraphics[width=\textwidth]{logo_ipn.png}
+			\end{flushleft}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.5\textwidth}
+			\centering
+			{\scshape\Large Instituto Politécnico Nacional} \\[0.3cm]
+			{\scshape\large Escuela Superior de Cómputo}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.2\textwidth}
+			\begin{flushright}
+				\includegraphics[width=\textwidth]{logo_escom.png}
+			\end{flushright}
+		\end{minipage}
+		
+		\vspace{1.5cm}
+		
+		{\large\textbf{Ingeniería en Inteligencia Artificial}} \\[1.5cm]
+		
+		{\Large\textbf{Redes Neuronales y Aprendizaje Profundo}} \\[2cm]
+		
+		\hrules
+		\vspace{0.4cm}
+		{\huge\bfseries 
+			AlphaPulse Engine: Plataforma Modular de Análisis Cuantitativo y Pronóstico de Precios Accionarios
+		} \\[0.4cm]
+		\hrules
+		\vspace{2.5cm}
+		
+		% --- INFORMACIÓN PERSONAL ---
+		\begin{minipage}{0.8\textwidth}
+			\begin{flushleft} \large
+				\textbf{Profesor:} \\
+				Saul de la O Torres 
+				\\[1cm]
+				
+				\textbf{Alumnos:} \\
+				Rosales Rodriguez Irvin Axel \\
+				Soto Velazquez David Alejandro \\
+				Velázquez Arrieta Eduardo Uriel
+			\end{flushleft}
+		\end{minipage}
+		
+		\vfill
+		
+		{\large Fecha de entrega: 21 de Septiembre 2026}
+		
+	\end{titlepage}
+	
+	\newpage
+	\tableofcontents
+	\vspace{1cm}
+	
+	\listoffigures
+	\newpage
+	
+	\section{Introducción}
+	Los mercados bursátiles representan entornos altamente dinámicos, estocásticos y no lineales, caracterizados por una relación señal-ruido sumamente baja. En la literatura del análisis cuantitativo y las finanzas computacionales, modelar las series temporales de activos accionarios exige tanto herramientas de procesamiento formal de reglas deterministas como métodos avanzados de aprendizaje supervisado, no supervisado y arquitecturas profundas.
+	
+	El presente proyecto propone el diseño, fundamentación teórica e implementación de \textbf{AlphaPulse Engine}, una plataforma integral y modular orientada a la ingestión de datos bursátiles, detección de regímenes macroeconómicos, filtrado de ruido, extracción de características multimodales y generación de señales predictivas de precios. 
+	
+	El sistema se estructura de forma estrictamente alineada al plan sintético de la unidad de aprendizaje \textit{Redes Neuronales y Aprendizaje Profundo}, abarcando desde los modelos de computación neuronal más elementales hasta arquitecturas de aprendizaje profundo de última generación. De este modo, cada unidad temática del curso resuelve un problema específico de la infraestructura cuantitativa financiera, logrando un marco de trabajo reproducible, escalable y metodológicamente unificado.
+	
+	\section{Idea Central del Sistema: AlphaPulse Engine}
+	La premisa fundamental de \textbf{AlphaPulse Engine} es concebir el flujo de operaciones financieras no como una única tarea de predicción aislada, sino como un proceso secuencial y jerárquico de refinamiento de información:
+	\begin{enumerate}
+		\item \textbf{Capa de Salvaguarda y Lógica Formal:} Verificación booleana de condiciones de seguridad y liquidez antes de procesar el mercado.
+		\item \textbf{Capa Lineal Base:} Establecimiento de umbrales lineales de retorno diario para contrastar la necesidad de no-linealidad.
+		\item \textbf{Capa de Memoria y Ajuste Local:} Reconstrucción de patrones gráficos degradados y aproximación de superficies de volatilidad.
+		\item \textbf{Capa No Supervisada de Contexto:} Identificación del régimen de volatilidad vigente y segmentación topológica de activos para diversificación.
+		\item \textbf{Capa de Predicción Profunda Multimodal:} Fusión de series temporales de alta frecuencia, representaciones espaciales del libro de órdenes y análisis sintáctico de sentimiento corporativo.
+	\end{enumerate}
+	
+	Este diseño modular garantiza la escalabilidad del sistema: cada bloque funciona como un microservicio independiente conectado a través de un bus común de datos, permitiendo auditar, reentrenar o extender cualquier modelo sin comprometer la estabilidad global de la infraestructura.
+	
+	\section{Arquitectura General del Sistema}
+	A continuación se presenta el flujo operacional de información que gobierna a \textbf{AlphaPulse Engine}, ilustrando la interacción jerárquica de cada módulo neuronal.
+	
+	\begin{figure}[H]
+		\centering
+		\begin{tikzpicture}[
+			node distance=1.4cm and 1.8cm,
+			block/.style={rectangle, draw, fill=gray!10, rounded corners, text width=4.5cm, text centered, minimum height=1.1cm, font=\small},
+			guard/.style={diamond, draw, fill=red!10, text width=2.2cm, text centered, font=\footnotesize, aspect=1.6},
+			output/.style={rectangle, draw, fill=green!15, text width=4cm, text centered, minimum height=1cm, font=\small\bfseries},
+			line/.style={draw, -{Latex[length=2.5mm]}, thick}
+			]
+			% Nodos
+			\node [block] (input) {Ingesta de Mercado\\(Precios, Ordenes, Noticias)};
+			\node [guard, below=of input] (guard) {¿Riesgo Crítico?\\(McCulloch-Pitts)};
+			\node [block, right=2.5cm of guard, fill=red!20] (abort) {Bloqueo Operacional\\(Circuit Breaker)};
+			
+			\node [block, below left=1.8cm and 0.2cm of guard] (clustering) {\textbf{Contexto No Supervisado}\\Kohonen SOM \& Fuzzy ART};
+			\node [block, below right=1.8cm and 0.2cm of guard] (baseline) {\textbf{Línea Base Lineal}\\Perceptrón Simple y MLP};
+			
+			\node [block, below=of clustering] (patterns) {\textbf{Memoria y Ajuste Local}\\Red Hopfield \& Redes RBF};
+			\node [block, below=of baseline] (deep) {\textbf{Núcleo Profundo}\\Autoencoders, CNN, RNN, Recursivas};
+			
+			\node [output, below right=1.6cm and -0.8cm of patterns] (decision) {Generación de Señal / Portafolio Óptimo};
+			
+			% Conexiones
+			\path [line] (input) -- (guard);
+			\path [line] (guard) -- node[above, font=\footnotesize] {Sí} (abort);
+			\path [line] (guard) -- node[left, font=\footnotesize] {No} (clustering);
+			\path [line] (guard) -- node[right, font=\footnotesize] {No} (baseline);
+			
+			\path [line] (clustering) -- (patterns);
+			\path [line] (baseline) -- (deep);
+			\path [line] (clustering) -- (deep);
+			
+			\path [line] (patterns) |- (decision);
+			\path [line] (deep) |- (decision);
+		\end{tikzpicture}
+		\caption{Diagrama de flujo operacional y dependencias de \textbf{AlphaPulse Engine}.}
+		\label{fig:arquitectura_alphapulse}
+	\end{figure}
+	
+	\newpage
+	
+	\section{Desarrollo Temático y Módulos de Aprendizaje}
+	
+	\subsection{Módulo 1: Motor Lógico de Salvaguarda (Unidad I: Fundamentos y McCulloch-Pitts)}
+	\textbf{Objetivo:} Implementar un circuito de detención automática (\textit{circuit breaker}) puramente determinista empleando la formulación canónica del modelo de McCulloch-Pitts.
+	
+	\textbf{Justificación y Mecánica:} En situaciones de alta volatilidad o falta de liquidez, los modelos predictivos convencionales fallan. Se configura un conjunto de neuronas lógicas donde los pesos sinápticos $w_i \in \{+1, -1\}$ y el umbral $\theta$ se establecen formalmente.
+	\begin{itemize}
+		\item \textbf{Entradas Excitatorias:} Dispersión bid-ask dentro del rango operativo seguro ($x_1$), presencia de profundidad en el libro de órdenes ($x_2$) y varianza local acotada ($x_3$).
+		\item \textbf{Entrada Inhibitoria Absoluta ($z_1$):} Detección de una anomalía extrema o choque de noticias no cuantificado. 
+	\end{itemize}
+	La función de disparo responde a:
+	\begin{equation}
+		y = \Theta\left( \sum_{i=1}^{n} x_i - \theta \right) \cdot (1 - z_1)
+	\end{equation}
+	donde $\Theta$ es la función escalón unitario. Si $z_1 = 1$, la activación es anulada de manera incondicional, suspendiendo toda orden en ejecución.
+	
+	\subsection{Módulo 2: Clasificación de Tendencia y Línea Base (Unidad II: El Perceptrón)}
+	\textbf{Objetivo:} Analizar la separabilidad lineal del movimiento direccional diario de las acciones mediante el Perceptrón Simple y contrastar su convergencia contra un Perceptrón Multicapa (MLP).
+	
+	\textbf{Justificación y Mecánica:}
+	\begin{itemize}
+		\item \textbf{Perceptrón Simple:} Se modela una función hiperplana para predecir si el cierre del día siguiente será positivo ($y=1$) o negativo ($y=0$):
+		\begin{equation}
+			\hat{y} = \text{sign}\left( \mathbf{w}^T \mathbf{x} + b \right)
+		\end{equation}
+		utilizando como variables $\mathbf{x}$ el retorno rezagado $\Delta P_{t-1}$ y el cambio relativo de volumen. Esto permite documentar formalmente la cota de separabilidad lineal en datos bursátiles ruidosos.
+		\item \textbf{Perceptrón Multicapa (MLP):} Incorpora capas intermedias con funciones de activación no lineales (logística/ReLU) para superar la restricción del perceptrón simple y aprender correlaciones combinadas entre factores macroeconómicos.
+	\end{itemize}
+	
+	\subsection{Módulo 3: Reconocedor de Patrones y Estimación de Volatilidad (Unidad III: Modelos Supervisados)}
+	\textbf{Objetivo:} Aplicar algoritmos supervisados de propagación hacia atrás, redes de base radial y redes recurrentes asociativas para la limpieza gráfica y la modelación no paramétrica.
+	
+	\textbf{Justificación y Mecánica:}
+	\begin{itemize}
+		\item \textbf{Memoria Asociativa de Hopfield:} Se almacenan estados de patrones estándar del análisis técnico (e.g., figuras de \textit{Doble Suelo}, \textit{Hombro-Cabeza-Hombro}, velas de indecisión \textit{Doji}) codificados en matrices bipolares $\mathbf{S} \in \{-1, 1\}^{N \times N}$. Ante formaciones incompletas o ruidosas en el mercado intra-día, la dinámica de convergencia por minimización de energía:
+		\begin{equation}
+			E = -\frac{1}{2}\sum_{i}\sum_{j} w_{ij} s_i s_j
+		\end{equation}
+		recupera la memoria fundamental del patrón técnico correspondiente.
+		\item \textbf{Redes de Función de Base Radial (RBF):} Dada su capacidad de aproximación universal local mediante funciones gaussianas $\phi(r) = \exp(-\gamma r^2)$, se utilizan para la interpolación de superficies de volatilidad implícita en función del precio de ejercicio (\textit{strike}) y el vencimiento de opciones financieras.
+		\item \textbf{MLP Recurrente:} Entrenado mediante propagación hacia atrás para predecir retornos condicionados por la trayectoria temporal inmediata.
+	\end{itemize}
+	
+	\subsection{Módulo 4: Detección No Supervisada de Regímenes y Portafolio (Unidad IV: Modelos No Supervisados)}
+	\textbf{Objetivo:} Agrupar activos correlacionados y segmentar dinámicas macroeconómicas en tiempo continuo sin recurrir a etiquetas predefinidas.
+	
+	\textbf{Justificación y Mecánica:}
+	\begin{itemize}
+		\item \textbf{Mapas Auto-Organizativos de Kohonen (SOM 2D):} Proyectan un espacio multidimensional de métricas financieras (Beta, Sharpe Ratio, Drawdown máximo, coeficiente de correlación) sobre una retícula bidimensional preservando la topología. Los clústeres resultantes facilitan la construcción de carteras de inversión diversificadas seleccionando representantes de nodos distantes.
+		\item \textbf{Teoría de Resonancia Adaptativa (Fuzzy ART):} Clasifica regímenes de mercado (e.g., expansión lateral, caída acelerada, régimen de baja volatilidad). Mediante el parámetro de vigilancia $\rho \in [0, 1]$, el modelo resuelve el dilema de estabilidad-plasticidad: retiene patrones aprendidos pero crea instantáneamente nuevas categorías operativas ante la manifestación de eventos anómalos o rupturas estructurales inéditas.
+	\end{itemize}
+	
+	\subsection{Módulo 5: Núcleo Predictivo Profundo Multimodal (Unidad V: Redes Neuronales Profundas)}
+	\textbf{Objetivo:} Extraer representaciones latentes complejas mediante arquitecturas convolucionales, autoencoders, recurrentes profundas y recursivas, integrando regularización rigurosa para evitar el sobreajuste.
+	
+	\textbf{Justificación y Mecánica:}
+	\begin{itemize}
+		\item \textbf{Autoencoders Profundos:} Comprimen vectores masivos del estado del mercado (retornos de múltiples activos simultáneos). El error cuadrático de reconstrucción sirve como un índice de divergencia y riesgo sistémico de mercado.
+		\item \textbf{Redes Convolucionales (CNN 2D):} Transforman secuencias univariadas de precios en imágenes analíticas empleando representaciones de Campos Angulares de Gramian (GAF). Los filtros convolucionales extraen correlaciones temporales cruzadas y simetrías para clasificar puntos de inflexión.
+		\item \textbf{Redes Recurrentes Profundas (LSTM / GRU):} Modelan secuencias de alta frecuencia sobre el libro de órdenes. Se aplican técnicas de regularización obligatorias: Dropout temporal, penalización de norma $L_2$ (Weight Decay) y normalización por lotes (\textit{Batch Normalization}) para neutralizar el sobreajuste por ruido de mercado.
+		\item \textbf{Redes Recursivas (Tree-structured):} Analizan la estructura arbórea sintáctica de reportes financieros y conferencias de resultados trimestrales (\textit{Earnings Calls}), propagando representaciones vectoriales desde las hojas sintácticas hacia la raíz para calificar el sentimiento empresarial con granularidad jerárquica.
+	\end{itemize}
+	
+	\section{Consideraciones Metodológicas y Escalabilidad}
+	Para garantizar la reproducibilidad y escalabilidad del proyecto, se establecen los siguientes criterios de ingeniería:
+	\begin{enumerate}
+		\item \textbf{Partición Temporal Estricta:} El conjunto de datos debe dividirse cronológicamente (\textit{walk-forward validation}) para evitar la fuga de información hacia el pasado (\textit{lookahead bias}).
+		\item \textbf{Desacoplamiento Modular:} Cada arquitectura implementada expone una interfaz homogénea de inferencia (\texttt{fit}, \texttt{predict}, \texttt{get\_state}), posibilitando sustituir módulos analíticos o evaluar su rendimiento de forma aislada.
+		\item \textbf{Métricas Cuantitativas y Financieras:} Además de métricas clásicas de aprendizaje supervisado (MSE, Exactitud, F1-Score), el desempeño de la red se medirá a través de métricas financieras de impacto real: Ratio de Sharpe, Máximo Drawdown y Calmar Ratio sobre la estrategia simulada.
+	\end{enumerate}
+	
+	\section{Conclusiones}
+	La formulación de \textbf{AlphaPulse Engine} demuestra que los tópicos cubiertos en el programa académico no son conceptos teóricos aislados, sino piezas interdependientes de un sistema de ingeniería de alta complejidad. Desde el control inhibitorio de una neurona formal de McCulloch-Pitts hasta el procesamiento multimodal de redes convolucionales, recurrentes y recursivas, el proyecto brinda una base sólida, escalable y metodológicamente rigurosa para abordar problemas del mundo financiero real a través del aprendizaje profundo.
+	
+\end{document}

@@ -1,0 +1,12 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Introducción}{2}{section.1}%
+\contentsline {section}{\numberline {2}Idea Central del Sistema: AlphaPulse Engine}{2}{section.2}%
+\contentsline {section}{\numberline {3}Arquitectura General del Sistema}{3}{section.3}%
+\contentsline {section}{\numberline {4}Desarrollo Temático y Módulos de Aprendizaje}{4}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Módulo 1: Motor Lógico de Salvaguarda (Unidad I: Fundamentos y McCulloch-Pitts)}{4}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Módulo 2: Clasificación de Tendencia y Línea Base (Unidad II: El Perceptrón)}{4}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Módulo 3: Reconocedor de Patrones y Estimación de Volatilidad (Unidad III: Modelos Supervisados)}{5}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Módulo 4: Detección No Supervisada de Regímenes y Portafolio (Unidad IV: Modelos No Supervisados)}{5}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Módulo 5: Núcleo Predictivo Profundo Multimodal (Unidad V: Redes Neuronales Profundas)}{6}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Consideraciones Metodológicas y Escalabilidad}{6}{section.5}%
+\contentsline {section}{\numberline {6}Conclusiones}{7}{section.6}%
