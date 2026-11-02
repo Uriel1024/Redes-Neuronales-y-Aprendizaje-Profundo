@@ -1,0 +1,11 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Introducción}{2}{section.1}%
+\contentsline {section}{\numberline {2}Desarrollo}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Análisis del Impacto Geográfico (Análisis de los Centros RBF)}{3}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Ingeniería de Características (Feature Engineering) Avanzada}{3}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Diagnóstico del Comportamiento Interno (Visualización de Activaciones)}{3}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Estudio del Límite de Capacidad (Curvas de Complejidad)}{3}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Comparativa Base (Baseline Benchmark)}{3}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Resultados del Análisis Geográfico e Ingeniería de Características}{4}{subsection.2.6}%
+\contentsline {section}{\numberline {3}Conclusiones}{6}{section.3}%
+\contentsline {section}{\numberline {4}Bibliografía}{7}{section.4}%

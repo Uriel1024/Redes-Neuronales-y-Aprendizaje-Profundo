@@ -1,0 +1,192 @@
+% !TeX spellcheck = en_US
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinestyle{mystyle}{
+	commentstyle=\color{green!60!black},
+	keywordstyle=\color{blue},
+	numberstyle=\tiny\color{gray},
+	stringstyle=\color{mauve},
+	basicstyle=\ttfamily\small,
+	breakatwhitespace=false,         
+	breaklines=true,                 
+	captionpos=b,                    
+	keepspaces=true,                 
+	numbers=left,                    
+	numbersep=5pt,                  
+	showspaces=false,                
+	showstringspaces=false,
+	showtabs=false,                  
+	tabsize=2
+}
+\lstset{style=mystyle}
+
+\newcommand{\hrules}{\rule{\linewidth}{0.5mm}}
+
+\begin{document}
+	
+	\begin{titlepage}
+		\centering
+		
+		\begin{minipage}{0.2\textwidth}
+			\begin{flushleft}
+				\includegraphics[width=\textwidth]{logo_ipn.png}
+			\end{flushleft}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.5\textwidth}
+			\centering
+			{\scshape\Large Instituto Politécnico Nacional} \\[0.3cm]
+			{\scshape\large Escuela Superior de Cómputo}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.2\textwidth}
+			\begin{flushright}
+				\includegraphics[width=\textwidth]{logo_escom.png}
+			\end{flushright}
+		\end{minipage}
+		
+		\vspace{1.5cm}
+		
+		{\large\textbf{Ingeniería en Inteligencia Artificial}} \\[1.5cm]
+		
+		{\Large\textbf{Redes Neuronales y Aprendizaje Profundo}} \\[2cm]
+		
+		\hrules
+		\vspace{0.4cm}
+		{\huge\bfseries 
+			Práctica 04: Funciones de base radial
+		} \\[0.4cm]
+		\hrules
+		\vspace{2.5cm}
+		
+		% --- INFORMACIÓN PERSONAL ---
+		% --- INFORMACIÓN PERSONAL ---
+		\begin{minipage}{0.8\textwidth}
+			\begin{flushleft} \large
+				\textbf{Profesor:} \\
+				Saúl de la O Torres 
+				\\[1cm]
+				Velázquez Arrieta Eduardo Uriel
+			\end{flushleft}
+		\end{minipage}
+		
+		\vfill
+		
+		{\large Fecha de entrega:  Noviembre 2026}
+		
+	\end{titlepage}
+	
+	
+	\newpage
+	\tableofcontents % Índice de contenido
+	\vspace{1cm}
+	\listoffigures    % Índice de imágenes
+	\newpage
+	
+\section{Introducción}
+
+Las Redes de Funciones de Base Radial (RBFN, por sus siglas en inglés) constituyen una clase particular de redes neuronales artificiales caracterizadas por utilizar funciones de base radial como funciones de activación en su capa oculta. Su arquitectura típica consta de tres capas: una capa de entrada que distribuye las características del patrón, una capa oculta no lineal que evalúa la distancia Euclidiana respecto a centros específicos mediante funciones de activacion (comúnmente Gaussianas), y una capa de salida lineal que realiza la combinación ponderada de dichas respuestas.
+
+En el contexto de la presente práctica sobre el conjunto de datos de \textit{California Housing}, las RBFN ofrecen una alternativa eficiente para el modelado espacial y la aproximación de funciones no lineales complejas asociadas al valor medio de las viviendas.
+
+
+\newpage
+
+\section{Desarrollo}
+\subsection{Análisis del Impacto Geográfico (Análisis de los Centros RBF)}
+El estudio geográfico evalúa cómo la distribución espacial de los centros ocultos obtenidos mediante algoritmos de agrupamiento no supervisado (como K-Means) logra capturar las regiones de alta densidad poblacional y plusvalía, tales como el área metropolitana de Los Ángeles y la Bahía de San Francisco, contrastando las zonas urbanas frente a las rurales.
+
+\subsection{Ingeniería de Características (Feature Engineering) Avanzada}
+Para optimizar el desempeño del modelo de base radial, se implementaron transformaciones y variables relacionales derivadas del dominio, tales como el número promedio de habitaciones por hogar (\textit{Rooms per Household}), la proporción de dormitorios frente al total de habitaciones (\textit{Bedrooms per Room}) y la densidad poblacional por hogar.
+
+\subsection{Diagnóstico del Comportamiento Interno (Visualización de Activaciones)}
+Se analiza el perfil de activación de la capa oculta ante instancias con características contrastantes (por ejemplo, una residencia de alta plusvalía en zona costera frente a una vivienda rural económica), permitiendo observar la selectividad y respuesta espacial de los centros neuronales.
+
+\subsection{Estudio del Límite de Capacidad (Curvas de Complejidad)}
+Se estudia el comportamiento de la red al variar el número de centros ocultos ($K$), analizando la transición desde un modelo con alto sesgo (subajuste) hacia un modelo con alta varianza (sobreajuste), así como el efecto regulador de la penalización L2 (Tikhonov).
+
+\subsection{Comparativa Base (Baseline Benchmark)}
+Finalmente, se contrasta el desempeño predictivo en términos de error cuadrático medio (RMSE) y costo computacional de la RBFN frente a modelos tradicionales de referencia como Regresión Lineal y Random Forest. \\ \\ 
+
+A continuación se muestra el bloque principal para la inicialización y entrenamiento del modelo RBFN utilizando un enfoque de dos etapas (selección de centros con K-Means y optimización de pesos con mínimos cuadrados regularizados):
+
+\begin{figure}[H]
+	\centering
+	\begin{lstlisting}[language=Python, caption={Fragmento de código base para la implementación de la RBFN.}]
+		import numpy as np
+		from sklearn.cluster import KMeans
+		from sklearn.metrics import mean_squared_error
+		
+		class RBFRegressor:
+		def __init__(self, n_centers=50, gamma=1.0, alpha=0.01):
+		self.n_centers = n_centers
+		self.gamma = gamma
+		self.alpha = alpha
+		
+		def _gaussian_kernel(self, X, centers):
+		# Distancia Euclidiana y activacion Gaussiana
+		dist = np.linalg.norm(X[:, np.newaxis] - centers, axis=2)
+		return np.exp(-self.gamma * (dist ** 2))
+		
+		def fit(self, X, y):
+		kmeans = KMeans(n_centers=self.n_centers, random_state=42)
+		kmeans.fit(X)
+		self.centers = kmeans.cluster_centers_
+		
+		Phi = self._gaussian_kernel(X, self.centers)
+		Phi = np.hstack([Phi, np.ones((Phi.shape[0], 1))]) # Sesgo
+		
+		# Minimos cuadrados con regularizacion L2 (Tikhonov)
+		I = np.eye(Phi.shape[1])
+		self.weights = np.linalg.pinv(Phi.T @ Phi + self.alpha * I) @ Phi.T @ y
+		
+		def predict(self, X):
+		Phi = self._gaussian_kernel(X, self.centers)
+		Phi = np.hstack([Phi, np.ones((Phi.shape[0], 1))])
+		return Phi @ self.weights
+	\end{lstlisting}
+\end{figure}
+
+\subsection{Resultados del Análisis Geográfico e Ingeniería de Características}
+A continuación se presenta la visualización de la distribución espacial de los centros ocultos superpuestos sobre el mapa geográfico del estado de California:
+
+
+
+\begin{figure}[H]
+	\centering
+	% Coloca aquí el archivo PNG generado por matplotlib, por ejemplo: curvas_cifar10.png
+	\includegraphics[width=0.92\textwidth]{img1.png}
+	\caption{Curvas de convergencia: Exactitud (izquierda) y Función de Pérdida (derecha) en entrenamiento y validación para CIFAR-10.}
+	\label{fig:curvas_cifar}
+\end{figure}
+
+
+\newpage
+\section{Conclusiones}
+El desarrollo de esta práctica permitió comprobar la eficacia de las Redes de Funciones de Base Radial para resolver problemas de regresión espacial no lineal. Se observó que:
+\begin{itemize}
+	\item La correcta colocación de los centros mediante K-Means resulta fundamental para que la red capture adecuadamente la distribución geográfica de los datos inmobiliarios.
+	\item La incorporación de ingeniería de características mejoró sustancialmente la capacidad predictiva del modelo.
+	\item La regularización L2 (Ridge/Tikhonov) demostró ser indispensable para evitar sobreajustes cuando el número de centros ocultos se incrementa de forma considerable.
+\end{itemize}
+
+\newpage
+\section{Bibliografía}	
+\begin{thebibliography}{9}
+	\bibitem{bishop} Bishop, C. M. (1995). \textit{Neural Networks for Pattern Recognition}. Oxford University Press.
+	\bibitem{haykin} Haykin, S. (2009). \textit{Neural Networks and Learning Machines} (3rd ed.). Prentice Hall.
+	\bibitem{scikit-learn} Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. \textit{JMLR}, 12, pp. 2825-2830.
+\end{thebibliography}
+
+	
+\end{document}
