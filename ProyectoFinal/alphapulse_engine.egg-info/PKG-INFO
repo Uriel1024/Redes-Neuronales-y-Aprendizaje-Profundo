@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: alphapulse-engine
+Version: 0.1.0
+Summary: AlphaPulse Engine: Plataforma Modular de Análisis Cuantitativo y Pronóstico de Precios Accionarios con Transformer y yfinance
+Requires-Python: >=3.10
+Requires-Dist: numpy>=1.26.0
+Requires-Dist: pandas>=2.1.0
+Requires-Dist: scipy>=1.11.0
+Requires-Dist: torch>=2.2.0
+Requires-Dist: yfinance>=0.2.40
+Requires-Dist: matplotlib>=3.8.0
+Requires-Dist: pydantic>=2.5.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0.0; extra == "dev"
