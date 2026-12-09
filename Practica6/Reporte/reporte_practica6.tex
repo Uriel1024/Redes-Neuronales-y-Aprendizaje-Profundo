@@ -1,0 +1,489 @@
+% !TeX spellcheck = es_MX
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\decimalpoint
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,plainpages=false,pdfpagelabels]{hyperref}
+
+\newcommand{\hrules}{\rule{\linewidth}{0.5mm}}
+
+% Configuración de encabezados y pies de página (después de la portada)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Práctica 06: Redes ART (ART1 y Fuzzy ART)}}
+\fancyhead[R]{\small\textit{ESCOM -- IPN}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+% Configuración de estilo para listados de código Python
+\definecolor{codebg}{rgb}{0.97,0.97,0.98}
+\definecolor{codeframe}{rgb}{0.82,0.84,0.88}
+\definecolor{codekw}{rgb}{0.0,0.28,0.67}
+\definecolor{codecomment}{rgb}{0.25,0.48,0.25}
+\definecolor{codestr}{rgb}{0.65,0.16,0.16}
+
+\lstdefinestyle{pythonstyle}{
+	language=Python,
+	backgroundcolor=\color{codebg},
+	frame=single,
+	rulecolor=\color{codeframe},
+	basicstyle=\ttfamily\footnotesize,
+	keywordstyle=\color{codekw}\bfseries,
+	commentstyle=\color{codecomment}\itshape,
+	stringstyle=\color{codestr},
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	numbersep=8pt,
+	breaklines=true,
+	showstringspaces=false,
+	tabsize=4,
+	captionpos=b,
+	inputencoding=utf8,
+	extendedchars=true,
+	literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	         {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	         {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+	         {¿}{{?`}}1 {¡}{{!`}}1 {—}{{---}}1
+}
+\lstset{style=pythonstyle}
+
+\begin{document}
+	
+	\hypersetup{pageanchor=false}
+	\begin{titlepage}
+		\centering
+		
+		\begin{minipage}{0.2\textwidth}
+			\begin{flushleft}
+				\includegraphics[width=\textwidth]{logo_ipn.png}
+			\end{flushleft}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.5\textwidth}
+			\centering
+			{\scshape\Large Instituto Politécnico Nacional} \\[0.3cm]
+			{\scshape\large Escuela Superior de Cómputo}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.2\textwidth}
+			\begin{flushright}
+				\includegraphics[width=\textwidth]{logo_escom.png}
+			\end{flushright}
+		\end{minipage}
+		
+		\vspace{1.5cm}
+		
+		{\large\textbf{Ingeniería en Inteligencia Artificial}} \\[1.5cm]
+		
+		{\Large\textbf{Redes Neuronales y Aprendizaje profundo}} \\[2cm]
+		
+		\hrules
+		\vspace{0.4cm}
+		{\huge\bfseries Práctica 06: Redes ART (ART1 y Fuzzy ART)} \\[0.4cm]
+		\hrules
+		\vspace{2.5cm}
+		
+		% --- INFORMACIÓN PERSONAL ---
+		\begin{minipage}{0.8\textwidth}
+			\begin{flushleft} \large
+				\textbf{Profesor:} \\
+				Saul de la O Torres \\[1cm]
+				
+				\textbf{Alumno:} \\
+				Velázquez Arrieta Eduardo Uriel
+			\end{flushleft}
+		\end{minipage}
+		
+		\vfill
+		
+		{\large Fecha de entrega: Diciembre 2026}
+		
+	\end{titlepage}
+	\hypersetup{pageanchor=true}
+	\pagenumbering{roman}
+	
+	\newpage
+	\tableofcontents % Índice de contenido
+	\vspace{1cm}
+	\listoffigures    % Índice de imágenes
+	\newpage
+	\pagenumbering{arabic}
+	
+	\section{Introducción y Marco Teórico}
+	
+	Las redes neuronales basadas en la \textbf{Teoría de Resonancia Adaptativa (ART, \textit{Adaptive Resonance Theory})}, propuestas por Stephen Grossberg y Gail Carpenter, constituyen un paradigma de aprendizaje no supervisado diseñado para resolver el \textbf{dilema estabilidad-plasticidad}. A diferencia de arquitecturas convencionales como el perceptrón multicapa o las redes de Hopfield ---que almacenan el conocimiento de manera distribuida en una matriz fija de pesos y sufren \textit{olvido catastrófico} al entrenarse de forma secuencial---, las redes ART permiten aprender nuevas categorías de manera incremental sin degradar ni sobrescribir los prototipos previamente consolidados.
+	
+	En esta práctica se implementan, encapsulan y analizan dos arquitecturas fundamentales de la familia ART:
+	\begin{enumerate}
+		\item \textbf{ART1:} orientada a vectores de entrada binarios $\{0, 1\}^M$, aplicada al conjunto de datos \textit{Iris} tras una codificación por termómetro binario.
+		\item \textbf{Fuzzy ART:} extensión para vectores continuos normalizados en $[0, 1]^d$ (Carpenter et al., 1991), que sustituye el operador lógico AND por el mínimo difuso ($\wedge$) y emplea \textbf{codificación complementaria} para evitar la erosión de pesos, aplicada al conjunto de datos \textit{Vinos} (\textit{Wine}).
+	\end{enumerate}
+	
+	\subsection{Dinámica de ART1}
+	
+	En \texttt{ART1}, cada categoría $j$ posee un vector de pesos \textit{Bottom-Up} ($w^{\text{bu}}_j$) y un prototipo \textit{Top-Down} ($w^{\text{td}}_j$). Ante una entrada binaria $x \in \{0, 1\}^M$:
+	\begin{enumerate}
+		\item \textbf{Función de elección:} se calcula la activación de cada categoría existente $T_j = w^{\text{bu}}_j \cdot x$ y las categorías se ordenan de mayor a menor activación.
+		\item \textbf{Test de vigilancia (Resonancia):} en el orden de búsqueda, se verifica si el prototipo coincide suficientemente con la entrada respecto al parámetro de vigilancia $\rho \in (0, 1)$:
+		\begin{equation}
+			\frac{|x \wedge w^{\text{td}}_j|_1}{|x|_1} \ge \rho, \qquad (x \wedge w^{\text{td}}_j)_i = \min(x_i, w^{\text{td}}_{j,i}).
+		\end{equation}
+		Si se cumple, ocurre \textbf{resonancia} y se actualizan únicamente los pesos de la categoría ganadora $j$:
+		\begin{equation}
+			w^{\text{td},\,\text{nuevo}}_j = x \wedge w^{\text{td}}_j, \qquad w^{\text{bu},\,\text{nuevo}}_j = \frac{w^{\text{td},\,\text{nuevo}}_j}{\alpha + |w^{\text{td},\,\text{nuevo}}_j|_1}.
+		\end{equation}
+		\item \textbf{Reinicio por discordancia (\textit{Mismatch Reset}):} si la categoría candidata no alcanza $\rho$, se descarta sin modificar sus pesos y se evalúa la siguiente categoría. Si ninguna supera $\rho$, se asigna una nueva neurona de categoría inicializada con $x$ (hasta alcanzar la capacidad máxima permitida).
+	\end{enumerate}
+	
+	\subsection{Dinámica de Fuzzy ART y Codificación Complementaria}
+	
+	Para procesar características continuas $x \in [0, 1]^d$, \texttt{FuzzyART} aplica la \textbf{codificación complementaria}, concatenando el vector original y su complemento:
+	\begin{equation}
+		I = [x,\; 1 - x] = [x_1, \dots, x_d,\; 1 - x_1, \dots, 1 - x_d] \in [0, 1]^{2d}.
+	\end{equation}
+	De este modo, la norma $L_1$ de toda muestra codificada permanece constante e igual a $|I|_1 = d$. Para un prototipo $w_j \in [0, 1]^{2d}$:
+	\begin{equation}
+		T_j = \frac{|I \wedge w_j|_1}{\alpha + |w_j|_1}, \qquad \text{Vigilancia: } \frac{|I \wedge w_j|_1}{|I|_1} \ge \rho,
+	\end{equation}
+	donde $\alpha > 0$ es el parámetro de elección. Al entrar en resonancia, los pesos se actualizan mediante la tasa de aprendizaje $\beta \in (0, 1]$:
+	\begin{equation}
+		w_j^{\text{nuevo}} = \beta (I \wedge w_j) + (1 - \beta) w_j.
+	\end{equation}
+	Geométricamente, los primeros $d$ componentes $u_j = w_{j,\,0:d}$ y el complemento de los últimos $d$ componentes $v_j = 1 - w_{j,\,d:2d}$ definen una \textbf{hipercaja} alineada con los ejes $R_j = \prod_{i=1}^{d} [u_{j,i}, v_{j,i}] \subseteq [0, 1]^d$.
+	
+	\section{Desarrollo}
+	
+	\subsection{Diseño Orientado a Objetos de la Implementación}
+	
+	Siguiendo las especificaciones de la práctica y la recomendación de encapsular todo el flujo fuera de las clases base dentro de clases adecuadamente nombradas, el cuaderno \texttt{Practica6\_ART.ipynb} organiza la solución en cuatro clases:
+	\begin{itemize}
+		\item \texttt{ART1}: implementa la red ART1 para patrones binarios con pesos \textit{Bottom-Up} y \textit{Top-Down}.
+		\item \texttt{FuzzyART}: implementa la red Fuzzy ART con codificación complementaria ($2d$ dimensiones), entrenamiento en múltiples épocas y crecimiento dinámico de prototipos.
+		\item \texttt{FuzzyARTSinComplemento(FuzzyART)}: subclase diseñada para el Experimento 3 que sobrescribe \texttt{\_codificar\_complemento} para devolver únicamente el vector original $x$ ($13$ dimensiones), permitiendo contrastar la erosión de pesos.
+		\item \texttt{LaboratorioART}: encapsula la carga y preprocesamiento de los conjuntos de datos \textit{Iris} y \textit{Vinos}, la ejecución de las Partes 1 y 2, la generación de gráficas y los tres experimentos dinámicos de la Parte 3.
+	\end{itemize}
+	
+	\begin{lstlisting}[caption={Implementación de las clases base \texttt{ART1} y \texttt{FuzzyART} en \texttt{Practica6\_ART.ipynb}.}]
+class ART1:
+    def __init__(self, num_features, vigilancia=0.7, alpha=0.1, max_categorias=20):
+        self.M = num_features
+        self.rho = vigilancia
+        self.alpha = alpha
+        self.max_cat = max_categorias
+        self.W_bu = np.ones((self.max_cat, self.M)) / (1.0 + self.M)
+        self.W_td = np.ones((self.max_cat, self.M))
+        self.num_categorias = 0
+
+    def entrenar_y_predecir(self, X):
+        etiquetas = []
+        for x in X:
+            T = [np.dot(self.W_bu[j], x) for j in range(self.num_categorias)]
+            orden_busqueda = np.argsort(T)[::-1]
+            asignado = False
+            for j in orden_busqueda:
+                interseccion = np.minimum(x, self.W_td[j])
+                similitud = np.sum(interseccion) / (np.sum(x) + 1e-8)
+                if similitud >= self.rho:
+                    self.W_td[j] = interseccion
+                    self.W_bu[j] = self.W_td[j] / (self.alpha + np.sum(self.W_td[j]))
+                    etiquetas.append(j)
+                    asignado = True
+                    break
+            if not asignado:
+                if self.num_categorias < self.max_cat:
+                    j_nueva = self.num_categorias
+                    self.W_td[j_nueva] = x.copy()
+                    self.W_bu[j_nueva] = x / (self.alpha + np.sum(x))
+                    self.num_categorias += 1
+                    etiquetas.append(j_nueva)
+                else:
+                    etiquetas.append(-1)
+        return np.array(etiquetas)
+
+class FuzzyART:
+    def __init__(self, num_features, vigilancia=0.75, beta=0.5, alpha=0.01):
+        self.M = num_features * 2
+        self.rho = vigilancia
+        self.beta = beta
+        self.alpha = alpha
+        self.W = []
+
+    def _codificar_complemento(self, x):
+        return np.concatenate([x, 1.0 - x])
+
+    def entrenar_y_predecir(self, X, epocas=3):
+        for epoca in range(epocas):
+            etiquetas = []
+            for x_raw in X:
+                I = self._codificar_complemento(x_raw)
+                if len(self.W) == 0:
+                    self.W.append(I.copy())
+                    etiquetas.append(0)
+                    continue
+                W_mat = np.array(self.W)
+                intersecciones = np.minimum(I, W_mat)
+                T = np.sum(intersecciones, axis=1) / (self.alpha + np.sum(W_mat, axis=1))
+                orden = np.argsort(T)[::-1]
+                asignado = False
+                for j in orden:
+                    similitud = np.sum(intersecciones[j]) / np.sum(I)
+                    if similitud >= self.rho:
+                        self.W[j] = self.beta * intersecciones[j] + (1.0 - self.beta) * self.W[j]
+                        etiquetas.append(j)
+                        asignado = True
+                        break
+                if not asignado:
+                    self.W.append(I.copy())
+                    etiquetas.append(len(self.W) - 1)
+        return np.array(etiquetas)
+	\end{lstlisting}
+	
+	\subsection{Parte 1: ART1 sobre Datos Binarios (Dataset Iris)}
+	
+	El conjunto de datos \textit{Iris} ($150$ muestras, $4$ características continuas y $3$ clases reales) se binarizó mediante una \textbf{codificación de termómetro binario} de $3$ bits por característica utilizando los cuartiles $[25, 50, 75]$ de cada atributo, generando vectores binarios de $4 \times 3 = 12$ bits. Posteriormente se entrenó una instancia de \texttt{ART1} mediante el método \texttt{ejecutar\_parte1\_art1\_iris} de \texttt{LaboratorioART} con $\rho = 0.65$, $\alpha = 0.1$ y \texttt{max\_categorias} $= 20$.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Resultados obtenidos con \texttt{ART1} sobre el dataset \textit{Iris} binarizado.}
+		\label{tab:art1_iris}
+		\begin{tabular}{@{}lc@{}}
+			\toprule
+			\textbf{Métrica / Configuración} & \textbf{Valor observado} \\
+			\midrule
+			Dimensión de entrada binarizada ($M$) & $12$ bits ($4 \times 3$ cuartiles) \\
+			Parámetro de vigilancia ($\rho$) & $0.65$ \\
+			Parámetro de elección ($\alpha$) & $0.10$ \\
+			Categorías creadas automáticamente & $14$ (límite máximo: $20$) \\
+			Similitud con clases reales (ARI) & $0.299$ \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	Con $\rho = 0.65$, la red creó automáticamente $14$ subcategorías sin saturar la capacidad máxima de $20$ neuronas, alcanzando un Índice Rand Ajustado ($\text{ARI}$) de $0.299$. Este comportamiento es coherente con la naturaleza discreta de \texttt{ART1}: al exigir al menos el $65\%$ de coincidencia de bits activos en una representación de $12$ bits y al procesar las muestras en orden secuencial en una sola pasada, la red subdivide las $3$ especies de Iris en clústeres más finos según las combinaciones de cuartiles presentes.
+	
+	\subsection{Parte 2: Fuzzy ART sobre Datos Continuos (Dataset Vinos)}
+	
+	Para conservar la resolución continua de las $13$ características químicas del dataset \textit{Vinos} ($178$ muestras, $3$ variedades reales), se normalizaron los atributos al intervalo $[0, 1]$ mediante \texttt{MinMaxScaler} y se aplicó codificación complementaria ($26$ dimensiones, con norma constante $|I|_1 = 13$). Se realizó un barrido del parámetro de vigilancia $\rho \in [0.30, 0.95]$ en $14$ puntos uniformemente espaciados con $\beta = 0.6$, $\alpha = 0.01$ y $5$ épocas.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Barrido del parámetro de vigilancia $\rho$ en \texttt{FuzzyART} sobre el dataset \textit{Vinos}.}
+		\label{tab:barrido_fuzzy_art}
+		\begin{tabular}{@{}ccc@{\hspace{1.2cm}}ccc@{}}
+			\toprule
+			$\rho$ & \textbf{Clústeres} & \textbf{ARI} & $\rho$ & \textbf{Clústeres} & \textbf{ARI} \\
+			\midrule
+			$0.30$ & $8$   & $0.2487$ & $0.65$ & $41$  & $0.0886$ \\
+			\textbf{0.35} & \textbf{10} & \textbf{0.3477} & $0.70$ & $50$  & $0.0665$ \\
+			$0.40$ & $12$  & $0.2094$ & $0.75$ & $62$  & $0.0591$ \\
+			$0.45$ & $14$  & $0.2464$ & $0.80$ & $77$  & $0.0319$ \\
+			$0.50$ & $19$  & $0.1796$ & $0.85$ & $85$  & $0.0269$ \\
+			$0.55$ & $24$  & $0.1666$ & $0.90$ & $110$ & $0.0167$ \\
+			$0.60$ & $31$  & $0.1241$ & $0.95$ & $177$ & $0.0002$ \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{figuras/parte2_sensibilidad_hipercajas.png}
+		\caption{Análisis de sensibilidad al parámetro de vigilancia $\rho$ (izquierda) y visualización de las hipercajas de resonancia para los tres primeros prototipos con el $\rho = 0.35$ óptimo (derecha) en el dataset \textit{Vinos}.}
+		\label{fig:parte2_sensibilidad}
+	\end{figure}
+	
+	Como se observa en la Tabla~\ref{tab:barrido_fuzzy_art} y en la Figura~\ref{fig:parte2_sensibilidad}, existe una relación inversa marcada entre la granularidad de los clústeres y la concordancia global con las $3$ clases reales cuando $\rho$ crece demasiado:
+	\begin{itemize}
+		\item En el rango bajo $\rho \in [0.30, 0.45]$ la red forma entre $8$ y $14$ categorías, logrando el pico de desempeño en \textbf{$\rho = 0.35$} con $10$ clústeres y $\text{ARI} = 0.3477$.
+		\item Para $\rho \ge 0.50$, el criterio de similitud se vuelve excesivamente restrictivo, disparando el número de categorías de $19$ hasta $177$ en $\rho = 0.95$ (casi una categoría por muestra), donde $\text{ARI}$ cae a $0.0002$.
+		\item En la gráfica derecha de la Figura~\ref{fig:parte2_sensibilidad} se aprecian las bandas sombreadas $[u_k, v_k]$ correspondientes a las hipercajas de las categorías $0$, $1$ y $2$ en el espacio químico de $13$ dimensiones.
+	\end{itemize}
+	
+	\subsection{Parte 3: Experimentos de Comportamiento Dinámico}
+	
+	\subsubsection{Experimento 1: Sensibilidad al orden de presentación de los datos}
+	
+	Se mezclaron aleatoriamente las filas de \texttt{X\_wine\_norm} mediante \texttt{np.random.permutation} utilizando seis semillas distintas ($0, 1, 2, 7, 42, 99$) y se entrenó \texttt{FuzzyART} con $\rho = 0.75$, $\beta = 1.0$ (aprendizaje rápido) y $1$ sola época, comparando frente al orden original del conjunto de datos.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Experimento 1: Variación en el número de categorías y ARI según el orden de presentación ($\rho=0.75$, $\beta=1.0$, $\text{épocas}=1$).}
+		\label{tab:exp1_orden}
+		\begin{tabular}{@{}lcc@{}}
+			\toprule
+			\textbf{Escenario} & \textbf{Categorías creadas} & \textbf{ARI} \\
+			\midrule
+			Orden original & $43$ & $0.0825$ \\
+			Permutación (\texttt{seed=0}) & $49$ & $0.0526$ \\
+			Permutación (\texttt{seed=1}) & $51$ & $0.0488$ \\
+			Permutación (\texttt{seed=2}) & $52$ & $0.0476$ \\
+			Permutación (\texttt{seed=7}) & $52$ & $0.0501$ \\
+			Permutación (\texttt{seed=42}) & $52$ & $0.0552$ \\
+			Permutación (\texttt{seed=99}) & $49$ & $0.0498$ \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{figuras/exp1_sensibilidad_orden.png}
+		\caption{Experimento 1: Comparación del número de categorías creadas (izquierda) y del Índice Rand Ajustado (derecha) entre el orden original y seis permutaciones aleatorias.}
+		\label{fig:exp1_orden}
+	\end{figure}
+	
+	Los resultados de la Tabla~\ref{tab:exp1_orden} y la Figura~\ref{fig:exp1_orden} confirman la dependencia de la trayectoria inicial en el aprendizaje incremental: al presentar las muestras agrupadas por clase (orden original), \texttt{FuzzyART} consolida prototipos más compactos ($43$ categorías, $\text{ARI} = 0.0825$). Al permutar las filas con $\beta = 1.0$ en una época, las primeras muestras definen semillas distintas en el espacio $26\text{D}$, aumentando la fragmentación a un rango de $49$ a $52$ categorías y reduciendo el ARI a valores entre $0.0476$ y $0.0552$.
+	
+	\subsubsection{Experimento 2: Plasticidad sin olvido catastrófico (Aprendizaje continuo)}
+	
+	Se entrenó \texttt{FuzzyART} en una \textbf{Fase 1} exclusivamente con los vinos de las Clases $0$ y $1$ ($130$ muestras, $\beta = 0.6$, $\text{épocas} = 5$), se guardaron los pesos resultantes $W_{\text{fase1}}$ y, sin reiniciar la red, se presentaron en una \textbf{Fase 2} las $48$ muestras de la Clase $2$. El experimento se evaluó para dos niveles de vigilancia: $\rho = 0.75$ y $\rho = 0.80$.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Experimento 2: Resultados de aprendizaje continuo (Fase 1: Clases 0 y 1 $\rightarrow$ Fase 2: Clase 2).}
+		\label{tab:exp2_plasticidad}
+		\begin{tabular}{@{}lcc@{}}
+			\toprule
+			\textbf{Métrica evaluada} & $\rho = 0.75$ & $\rho = 0.80$ \\
+			\midrule
+			Categorías en Fase 1 (Clases 0 y 1, $130$ muestras) & $47$ & $56$ \\
+			Nuevas categorías en Fase 2 (Clase 2, $48$ muestras) & $16$ & $20$ \\
+			Total de categorías tras Fase 2 & $63$ & $76$ \\
+			Prototipos de Fase 1 intactos ($\Delta = 0$) & $46/47$ & $56/56$ \\
+			Diferencia máxima en pesos de Fase 1 & $0.283019$ & $0.000000$ \\
+			Categorías de Fase 1 resonantes con Clase 2 & $[46]$ & $[]$ (ninguna) \\
+			Categorías nuevas asignadas a Clase 2 & $[47\text{--}62]$ & $[56\text{--}75]$ \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{figuras/exp2_plasticidad_rho075.png}
+		\caption{Experimento 2 con $\rho = 0.75$: cambio máximo absoluto en los pesos de Fase 1 (izquierda) y crecimiento incremental de categorías tras incorporar la Clase 2 (derecha).}
+		\label{fig:exp2_rho075}
+	\end{figure}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{figuras/exp2_plasticidad_rho080.png}
+		\caption{Experimento 2 con $\rho = 0.80$: preservación exacta ($0.000000$ de cambio en los $56$ prototipos previos) y creación de $20$ nuevas categorías para la Clase 2.}
+		\label{fig:exp2_rho080}
+	\end{figure}
+	
+	Con $\rho = 0.75$ (Figura~\ref{fig:exp2_rho075}), $46$ de los $47$ prototipos previos permanecieron completamente inalterados y la red creó $16$ nuevas neuronas para la Clase $2$; únicamente la categoría $[46]$ entró en resonancia con alguna muestra limítrofe de la Clase $2$ (diferencia máxima de $0.283019$). Al elevar la vigilancia a $\rho = 0.80$ (Figura~\ref{fig:exp2_rho080}), los $56$ prototipos de las Clases $0$ y $1$ conservaron una diferencia exacta de $0.000000$ y la Clase $2$ fue absorbida en $20$ categorías nuevas ($[56\text{--}75]$), demostrando plasticidad sin olvido catastrófico.
+	
+	\subsubsection{Experimento 3: Erosión de pesos sin codificación complementaria}
+	
+	Mediante la subclase \texttt{FuzzyARTSinComplemento}, cuya función \texttt{\_codificar\_complemento} retorna únicamente $x \in [0, 1]^{13}$, se evaluó la evolución de los pesos durante $20$ épocas ($\beta = 0.6$) frente a \texttt{FuzzyART} estándar ($26\text{D}$) para $\rho \in \{0.10, 0.20, 0.30, 0.50, 0.75\}$.
+	
+	\begin{table}[H]
+		\centering
+		\small
+		\caption{Experimento 3: Comparación entre \texttt{FuzzyARTSinComplemento} ($13\text{D}$) y \texttt{FuzzyART} ($26\text{D}$) tras $20$ épocas ($\beta=0.6$).}
+		\label{tab:exp3_erosion}
+		\begin{tabular}{@{}ccccc@{}}
+			\toprule
+			$\rho$ & \textbf{Cats ($13\text{D}$)} & \textbf{Mayor clúster ($13\text{D}$)} & \textbf{\shortstack{Norma mín / med\\($13\text{D}$)}} & \textbf{\shortstack{Norma mín / med\\($26\text{D}$)}} \\
+			\midrule
+			$0.10$ & $6$   & $138/178$ ($77.5\%$) & $0.375$ / $0.515$ & $1.301$ / $1.332$ \\
+			$0.20$ & $16$  & $70/178$ ($39.3\%$)  & $0.540$ / $0.985$ & $2.600$ / $2.617$ \\
+			$0.30$ & $24$  & $47/178$ ($26.4\%$)  & $0.852$ / $1.506$ & $3.900$ / $4.476$ \\
+			$0.50$ & $43$  & $23/178$ ($12.9\%$)  & $1.743$ / $2.618$ & $6.500$ / $6.645$ \\
+			$0.75$ & $117$ & $6/178$ ($3.4\%$)    & $1.987$ / $3.932$ & $9.750$ / $9.818$ \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textwidth]{figuras/exp3_erosion_pesos.png}
+		\caption{Experimento 3: Evolución de la norma $L_1$ mínima de los pesos a lo largo de $20$ épocas (izquierda) y concentración de muestras en la categoría dominante cuando $\rho = 0.10$ sin codificación complementaria (derecha).}
+		\label{fig:exp3_erosion}
+	\end{figure}
+	
+	Tal como se muestra en la Tabla~\ref{tab:exp3_erosion} y la Figura~\ref{fig:exp3_erosion}, al eliminar la codificación complementaria el operador $\min(x, w_j)$ erosiona monótonamente los pesos hacia $0$: con $\rho = 0.10$, la norma mínima cae hasta $0.375$ y una sola categoría (\texttt{C0}) acapara $138$ de las $178$ muestras ($77.5\%$). Por el contrario, en \texttt{FuzzyART} con codificación complementaria ($26\text{D}$), la norma mínima de los pesos respeta siempre la cota teórica $|w_j|_1 \ge 13\rho$ ($1.301$ para $\rho=0.10$, $3.900$ para $\rho=0.30$, $9.750$ para $\rho=0.75$), evitando el colapso de las categorías.
+	
+	\section{Cuestionario de Evaluación}
+	
+	\begin{enumerate}
+		\item \textbf{Dilema Estabilidad-Plasticidad:} \\
+		En redes neuronales, el dilema estabilidad-plasticidad describe la tensión entre dos propiedades opuestas que todo sistema de aprendizaje continuo necesita equilibrar: la \textbf{plasticidad} (capacidad de adaptar los pesos para aprender patrones o categorías completamente nuevas) y la \textbf{estabilidad} (capacidad de conservar el conocimiento previamente adquirido sin degradarlo ni sobreescribirlo cuando llegan datos distintos).
+		
+		Las arquitecturas convencionales (como un perceptrón multicapa entrenado de forma secuencial o una memoria de Hopfield) sufren olvido catastrófico porque todos los patrones comparten la misma matriz de pesos. La arquitectura ART resuelve este dilema mediante aprendizaje competitivo guiado por un umbral de vigilancia ($\rho$) y asignación dinámica de neuronas de categoría: cuando llega una entrada $I$, la red busca si alguna categoría existente $j$ entra en resonancia $\left(\frac{|I \wedge w_j|_1}{|I|_1} \ge \rho\right)$ y solo en ese caso actualiza localmente el prototipo $w_j$ de esa única categoría ganadora; si ninguna supera $\rho$, ejecuta un reinicio por discordancia y crea una nueva neurona de categoría inicializada con $I$, dejando intactos todos los prototipos anteriores (como se verificó en el Experimento 2, donde con $\rho = 0.80$ los $56$ prototipos de las Clases $0$ y $1$ presentaron una diferencia exacta de $0.000000$ tras incorporar la Clase $2$ en $20$ categorías nuevas).
+		
+		\newpage
+		\item \textbf{Rol del Parámetro de Vigilancia ($\rho$):} \\
+		Observando la Gráfica 1 (Figura~\ref{fig:parte2_sensibilidad}) obtenida sobre el dataset \textit{Vinos} ($\beta = 0.6$, $\text{épocas} = 5$, $178$ muestras):
+		\begin{itemize}
+			\item \textbf{Cuando $\rho = 0.30$:} el criterio de similitud es laxo, permitiendo hipercajas muy amplias y generales; la red genera únicamente $8$ clústeres, obteniendo $\text{ARI} = 0.2487$.
+			\item \textbf{Cuando $\rho = 0.95$:} el criterio es sumamente estricto (exige al menos $95\%$ de coincidencia en norma respecto a $|I|_1 = 13$); la red fragmenta el espacio hasta crear $177$ clústeres (prácticamente un clúster por muestra), desplomando la concordancia a $\text{ARI} = 0.0002$.
+			\item \textbf{Mejor rango de $\rho$:} dentro del barrido $\rho \in [0.30, 0.95]$, la mejor correspondencia con las $3$ variedades reales de vino se concentra en el rango bajo $\rho \in [0.30, 0.45]$, alcanzando el máximo en $\rho = 0.35$ con $10$ clústeres y $\text{ARI} = 0.3477$ (seguido por $\rho = 0.30$ con $\text{ARI} = 0.2487$ y $\rho = 0.45$ con $\text{ARI} = 0.2464$). A partir de $\rho \ge 0.50$, el número de clústeres crece de $19$ a $177$ y el ARI decrece monótonamente.
+		\end{itemize}
+		
+		\item \textbf{Mecanismo de Reinicio por Discordancia (\textit{Mismatch Reset}):} \\
+		Si la categoría $j^*$ con mayor activación $T_{j^*}$ no cumple la condición de vigilancia:
+		\begin{equation}
+			\frac{|I \wedge w_{j^*}|_1}{|I|_1} < \rho,
+		\end{equation}
+		ocurre un reinicio por discordancia:
+		\begin{enumerate}
+			\item La categoría $j^*$ es inhibida/descartada para la muestra actual $I$ y sus pesos $w_{j^*}$ no se modifican, protegiendo el prototipo ya aprendido.
+			\item El ciclo de búsqueda continúa evaluando el siguiente candidato en orden descendente de activación $T_j$ y vuelve a verificar el test de vigilancia.
+			\item Si ningún candidato existente alcanza el umbral $\rho$, la red crea una nueva categoría inicializada con $I$ (en \texttt{ART1} mientras \texttt{num\_categorias~\textless~max\_cat}; en \texttt{FuzzyART} agregando el nuevo prototipo a la lista dinámica \texttt{self.W}).
+		\end{enumerate}
+		
+		\item \textbf{Codificación Complementaria en Fuzzy ART:} \\
+		Sea $x = (x_1, x_2, \dots, x_{13}) \in [0, 1]^{13}$ un vector de entrada normalizado del dataset \textit{Vinos}. Su vector codificado por complemento de longitud $26$ es $I = [x,\; 1 - x] = [x_1, \dots, x_{13},\; 1 - x_1, \dots, 1 - x_{13}]$. Dado que $x_i \in [0, 1]$, se cumple $1 - x_i \in [0, 1]$, por lo que todos los elementos de $I$ son no negativos y su norma $L_1$ vale:
+		\begin{equation}
+			|I|_1 = \sum_{k=1}^{26} I_k = \sum_{i=1}^{13} x_i + \sum_{i=1}^{13} (1 - x_i) = \sum_{i=1}^{13} (x_i + 1 - x_i) = \sum_{i=1}^{13} 1 = 13 = \frac{26}{2},
+		\end{equation}
+		es decir, $|I|_1 = 13$ es constante para toda muestra, sin importar los valores individuales de $x$.
+		
+		\textit{Por qué evita que las categorías degeneren:} en la regla de actualización $w_j^{\text{nuevo}} = \beta(I \wedge w_j) + (1 - \beta)w_j$, el mínimo difuso $\wedge$ solo puede disminuir o mantener los valores de $w_j$. Sin codificación complementaria ($13$ dimensiones), los pesos sufren erosión monótona hacia $0$: al disminuir $|w_j|_1$, el criterio de vigilancia y la activación pierden referencia de escala respecto a la entrada, haciendo que pocas categorías de norma muy pequeña acaparen casi todas las muestras cuando $\rho$ es bajo (en el Experimento 3 con $\rho = 0.10$, una categoría absorbió $138/178 = 77.5\%$ de las muestras y la norma mínima cayó a $0.375$). Con codificación complementaria, el test $\frac{|I \wedge w_j|_1}{13} \ge \rho$ garantiza la cota inferior $|w_j|_1 \ge 13\rho$ y limita la expansión máxima de cada prototipo, evitando el colapso al origen.
+		
+		\item \textbf{Interpretación Geométrica (Hipercajas):} \\
+		En el espacio normalizado $[0, 1]^{13}$, los primeros $13$ pesos $u_j = w_{j,\,0:13}$ y los últimos $13$ convertidos $v_j = 1 - w_{j,\,13:26}$ definen un hiperrectángulo (hipercaja) alineado con los ejes:
+		\begin{equation}
+			R_j = \prod_{i=1}^{13} [u_{j,i},\; v_{j,i}] \subseteq [0, 1]^{13}.
+		\end{equation}
+		En la Gráfica 2 (Figura~\ref{fig:parte2_sensibilidad}), la banda sombreada representa la proyección de esa hipercaja sobre cada una de las $13$ características químicas. Cuando una nueva muestra $x$ entra en resonancia con la categoría $j$:
+		\begin{align}
+			u_{j,i}^{\text{nuevo}} &= \beta \min(x_i, u_{j,i}) + (1 - \beta)u_{j,i} \le u_{j,i}, \\
+			w_{j,i+13}^{\text{nuevo}} &= \beta \min(1 - x_i, 1 - v_{j,i}) + (1 - \beta)(1 - v_{j,i}) \le 1 - v_{j,i} \implies v_{j,i}^{\text{nuevo}} \ge v_{j,i}.
+		\end{align}
+		Por lo tanto, el ancho de la banda ($v_{j,i} - u_{j,i}$) se \textbf{expande o se mantiene igual} (nunca se encoge), haciendo crecer la hipercaja para abarcar la nueva muestra hasta el tamaño máximo permitido por la vigilancia: $\sum_{i=1}^{13} (v_{j,i} - u_{j,i}) = 13 - |w_j|_1 \le 13(1 - \rho)$.
+		
+		\item \textbf{Tasa de Aprendizaje ($\beta$) Rápido vs. Lento:} \\
+		En la ecuación $w_j^{\text{nuevo}} = \beta(I \wedge w_j) + (1 - \beta)w_j$:
+		\begin{itemize}
+			\item \textbf{Aprendizaje rápido ($\beta = 1$):} la actualización se reduce a $w_j^{\text{nuevo}} = I \wedge w_j$. Si un \textit{outlier} logra pasar el test de vigilancia de la categoría $j$, los bordes de la hipercaja se desplazan de inmediato en un solo paso hasta envolver al \textit{outlier}, ensanchando bruscamente el prototipo y aumentando el riesgo de capturar muestras ajenas en iteraciones futuras.
+			\item \textbf{Aprendizaje lento ($\beta = 0.1$):} el prototipo conserva el $90\%$ de su peso previo y solo avanza un $10\%$ hacia $I \wedge w_j$. Un \textit{outlier} aislado apenas logra mover las fronteras de la hipercaja, actuando como un filtro amortiguado frente al ruido hasta que múltiples muestras consistentes confirmen dicha tendencia.
+		\end{itemize}
+		
+		\item \textbf{Comparativa Arquitectónica (Hopfield vs. ART):} \\
+		Para un sistema industrial en tiempo real que detecta defectos en líneas de producción donde pueden aparecer tipos de fallas totalmente nuevos cada semana, se elegiría una \textbf{Red Fuzzy ART} por sobre una Red de Hopfield:
+		\begin{itemize}
+			\item \textbf{Capacidad de almacenamiento:} la Red de Hopfield tiene una capacidad fija y muy restringida ($\approx 0.138 N$ patrones aleatorios no correlacionados en su formulación clásica); al agregar fallas nuevas cada semana y superar ese límite, la red se satura, aparecen estados espurios y se corrompe la recuperación de fallas antiguas. En cambio, Fuzzy ART crea categorías bajo demanda conforme surgen fallas que no superan $\rho$, sin límite estructural fijo y sin interferencia destructiva entre prototipos.
+			\item \textbf{Método de entrenamiento y tipo de datos:} la Red de Hopfield requiere vectores binarios/bipolares y aprendizaje fuera de línea (\textit{batch}) mediante la regla de Hebb sobre toda la matriz global $W \in \mathbb{R}^{N \times N}$, obligando a recalcularla ante nuevos patrones y degradándose cuando los defectos están correlacionados. Fuzzy ART opera directamente sobre variables continuas normalizadas (p.~ej., mediciones de sensores), ejecuta aprendizaje incremental en línea (\textit{online}) en tiempo real e incorpora nuevas clases de defectos cada semana sin olvidar las fallas ya conocidas.
+		\end{itemize}
+	\end{enumerate}
+	
+	\section{Conclusiones}
+	
+	A través del diseño modular en Python (\texttt{ART1}, \texttt{FuzzyART}, \texttt{FuzzyARTSinComplemento} y \texttt{LaboratorioART}) y la experimentación sobre los conjuntos de datos \textit{Iris} y \textit{Vinos}, se comprobó empíricamente el funcionamiento de la Teoría de Resonancia Adaptativa frente al dilema estabilidad-plasticidad. En primer lugar, la selección del parámetro de vigilancia $\rho$ controla directamente el compromiso entre generalización y especificidad: valores bajos como $\rho = 0.35$ en Fuzzy ART produjeron $10$ clústeres con la mayor concordancia ($\text{ARI} = 0.3477$) sobre \textit{Vinos}, mientras que valores extremos como $\rho = 0.95$ fragmentaron el conjunto en $177$ categorías ($\text{ARI} = 0.0002$).
+	
+	Asimismo, los experimentos dinámicos demostraron tres propiedades esenciales de Fuzzy ART: (1) su sensibilidad al orden de presentación en entrenamiento de una época con aprendizaje rápido ($\beta = 1.0$), variando entre $43$ categorías en el orden original y $49$--$52$ categorías bajo permutaciones; (2) su capacidad de aprendizaje continuo sin olvido catastrófico al incorporar la Clase $2$ tras entrenar con las Clases $0$ y $1$, preservando intactos $56/56$ prototipos previos con $\rho = 0.80$; y (3) la indispensabilidad de la codificación complementaria para mantener constante la norma $|I|_1 = d$, evitando el colapso de pesos hacia el origen observado en la variante sin complemento de $13$ dimensiones.
+	
+\end{document}
