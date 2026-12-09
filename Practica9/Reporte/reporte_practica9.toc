@@ -1,0 +1,16 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Introducción y Marco Teórico}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Extracción Visual y Transición Espacial a Temporal}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Procesamiento Secuencial Bidireccional (BiLSTM)}{2}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Pérdida CTC y Decodificación Voraz}{2}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Desarrollo}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Diseño Orientado a Objetos de la Implementación}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Primera Parte y Parte 2.1: CRNN Base de 3 Dígitos}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Actividad de Escalabilidad: CRNN Base de 4 Dígitos}{6}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Parte 2.2: CRNN con Pérdida CTC (Longitud Variable 2--4 Dígitos)}{7}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Experimentos Complementarios del Cuestionario Técnico}{8}{subsection.2.5}%
+\contentsline {subsubsection}{\numberline {2.5.1}Experimento A (Pregunta 1): Ablación sin \texttt {Permute((2, 1, 3))}}{8}{subsubsection.2.5.1}%
+\contentsline {subsubsection}{\numberline {2.5.2}Experimento B (Pregunta 3): Traza temporal CTC con dígitos repetidos}{9}{subsubsection.2.5.2}%
+\contentsline {subsubsection}{\numberline {2.5.3}Experimento C (Pregunta 5): Reto Práctico de Matrículas de Autos}{10}{subsubsection.2.5.3}%
+\contentsline {section}{\numberline {3}Cuestionario de Comprensión Técnica}{12}{section.3}%
+\contentsline {section}{\numberline {4}Conclusiones}{13}{section.4}%

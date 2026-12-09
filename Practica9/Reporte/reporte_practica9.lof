@@ -1,0 +1,11 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {figure}{\numberline {1}{\ignorespaces Predicciones individuales sobre $6$ muestras de prueba del modelo base \texttt {CRNN\_OCR\_Alumnos} ($3$ dígitos).}}{5}{figure.1}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Curvas de pérdida (izquierda) y precisión por dígito (derecha) del modelo base de $3$ dígitos.}}{5}{figure.2}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Matriz de confusión global del modelo base de $3$ dígitos ($6{,}000$ dígitos evaluados en prueba).}}{6}{figure.3}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Predicciones en prueba del modelo base escalado a $4$ dígitos ($28 \times 112$ píxeles, \texttt {Reshape((28, 448))}).}}{7}{figure.4}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Evolución de la pérdida CTC en entrenamiento y validación para secuencias de longitud variable ($2$--$4$ dígitos).}}{8}{figure.5}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Predicciones en prueba de \texttt {CRNN\_CTC} sobre secuencias de $2$, $3$ y $4$ dígitos sin segmentación previa.}}{8}{figure.6}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Experimento A: Comparativa de precisión de validación por época (izquierda) y desempeño final en prueba con y sin \texttt {Permute((2, 1, 3))} (derecha).}}{9}{figure.7}%
+\contentsline {figure}{\numberline {8}{\ignorespaces Experimento B: Emisión temporal frame a frame ($28$ pasos) de \texttt {CRNN\_CTC} sobre dígitos repetidos mostrando la inserción automática del token \textit {blank} (\texttt {-}).}}{10}{figure.8}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Curva de pérdida CTC de \texttt {CRNNMatriculasCTC} ($37$ clases, \texttt {MAX\_LEN=7}, $49$ pasos temporales).}}{11}{figure.9}%
+\contentsline {figure}{\numberline {10}{\ignorespaces Experimento C: Predicciones de \texttt {CRNNMatriculasCTC} sobre placas alfanuméricas de $5$, $6$ y $7$ caracteres.}}{11}{figure.10}%

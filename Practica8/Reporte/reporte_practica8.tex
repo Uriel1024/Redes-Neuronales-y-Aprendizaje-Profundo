@@ -1,0 +1,491 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{flafter}
+\usepackage[colorlinks=true,linkcolor=ipnguinda,citecolor=ipnguinda,urlcolor=escomazul]{hyperref}
+
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm,headheight=20pt}
+
+\renewcommand{\contentsname}{Índice general}
+\renewcommand{\listfigurename}{Índice de figuras}
+\renewcommand{\listtablename}{Índice de tablas}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\lstlistingname}{Código}
+
+\setlength{\extrarowheight}{2.5pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\toprule}{\hline\noalign{\vskip 2pt}}
+\newcommand{\midrule}{\noalign{\vskip 2pt}\hline\noalign{\vskip 2pt}}
+\newcommand{\bottomrule}{\noalign{\vskip 2pt}\hline}
+
+\definecolor{ipnguinda}{RGB}{108,29,69}
+\definecolor{ipn}{RGB}{108,29,69}
+\definecolor{escomazul}{RGB}{0,102,153}
+\definecolor{grisclaro}{RGB}{248,248,250}
+\definecolor{grisborde}{RGB}{210,210,215}
+\definecolor{comentverde}{RGB}{46,125,50}
+\definecolor{palabraclave}{RGB}{108,29,69}
+\definecolor{cadenatext}{RGB}{0,102,153}
+
+\lstdefinestyle{pythonipn}{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{grisclaro},
+    frame=single,
+    rulecolor=\color{grisborde},
+    keywordstyle=\color{palabraclave}\bfseries,
+    commentstyle=\color{comentverde}\itshape,
+    stringstyle=\color{cadenatext},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=6pt,
+    breaklines=true,
+    breakatwhitespace=true,
+    showstringspaces=false,
+    tabsize=4,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+             {¿}{{?`}}1 {¡}{{!`}}1
+}
+\lstset{style=pythonipn}
+
+\titleformat{\section}{\normalfont\Large\bfseries\color{ipnguinda}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{escomazul}}{\thesubsection}{0.7em}{}
+
+\makeatletter
+\def\ps@ipnheader{%
+  \def\@oddhead{\vbox to \headheight{\vfill\hbox to \textwidth{%
+    {\small\textcolor{ipnguinda}{\textbf{IPN -- ESCOM}} \textbar{} Redes Neuronales y Aprendizaje Profundo}\hfill%
+    {\small\textit{Práctica 08: CNN y Regularización}}}%
+    \vskip 3pt{\color{ipnguinda}\hrule height 0.6pt}}}%
+  \let\@evenhead\@oddhead%
+  \def\@oddfoot{\hfil\thepage\hfil}%
+  \let\@evenfoot\@oddfoot%
+}
+\makeatother
+\pagestyle{ipnheader}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\input{portada.tex}
+\hypersetup{pageanchor=true}
+
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{Introducción}
+
+Las Redes Neuronales Convolucionales (CNN) poseen una enorme capacidad de representación jerárquica para tareas de visión por computadora; sin embargo, cuando se entrenan sobre conjuntos de datos con variabilidad visual elevada y un tamaño finito de muestras, dicha capacidad puede derivar en \textbf{sobreajuste} (\textit{overfitting}): la red memoriza patrones específicos y ruido del conjunto de entrenamiento, degradando su desempeño en datos nunca vistos.
+
+En la presente práctica se estudia sistemáticamente el fenómeno del sobreajuste sobre el conjunto de imágenes RGB \textbf{CIFAR-10} ($32 \times 32 \times 3$, 10 clases), construyendo primero un modelo base sin regularizar para evidenciar la divergencia entre entrenamiento y validación, y aplicando posteriormente \textbf{ocho estrategias de regularización} distribuidas en cinco niveles progresivos:
+\begin{enumerate}
+    \item \textbf{Primer Nivel (Regularización Básica):} \textit{Early Stopping} con restauración de pesos óptimos y penalizaciones clásicas $L_1/L_2$ combinadas con \textit{Weight Decay} desacoplado (\texttt{AdamW}).
+    \item \textbf{Segundo Nivel (Regularización Estructural y de Activaciones):} anulación aleatoria de mapas espaciales (\texttt{SpatialDropout2D}) y neuronas densas (\texttt{Dropout}), así como normalización por mini-lote (\texttt{BatchNormalization}) con sesgos previos desactivados (\texttt{use\_bias=False}).
+    \item \textbf{Tercer Nivel (Aumento de Datos en Línea):} perturbaciones geométricas y fotométricas estocásticas aplicadas directamente en el grafo de entrada durante el entrenamiento.
+    \item \textbf{Cuarto Nivel (Restricciones Directas sobre Pesos):} acotamiento de norma euclidiana por filtro (\texttt{MaxNorm(3.0)}) y recorte estricto por intervalo mediante una restricción personalizada (\texttt{ValueClip(-0.5, 0.5)}).
+    \item \textbf{Quinto Nivel (Enfoques Avanzados):} regularización estructurada \textit{Group Lasso} ($L_{2,1}$) para inducir poda de filtros convolucionales completos y aproximación bayesiana mediante \textit{Monte Carlo Dropout} con 30 pasadas estocásticas de inferencia.
+\end{enumerate}
+
+Toda la implementación sigue estrictamente el paradigma de \textbf{Programación Orientada a Objetos (POO)} dentro del cuaderno \texttt{Practica8\_CNN\_Regularizacion.ipynb}, encapsulando regularizadores, restricciones, fábrica de arquitecturas, entrenamiento, métricas y generación de gráficas sin funciones sueltas fuera de clase.
+
+\section{Marco Teórico}
+
+\subsection{Sobreajuste y Brecha de Generalización}
+Sea $\mathcal{D}_{\text{train}}$ el conjunto de entrenamiento y $\mathcal{D}_{\text{val}}$ el conjunto de validación. Una CNN sobreparametrizada reduce la entropía cruzada de entrenamiento $\mathcal{L}_{\text{train}}$ de forma monótona, mientras la pérdida de validación $\mathcal{L}_{\text{val}}$ alcanza un mínimo y posteriormente diverge hacia arriba. Cuantitativamente, el sobreajuste se mide mediante la \textbf{brecha Train--Val} en puntos porcentuales (pp):
+\begin{equation}
+    \Delta_{\text{gap}} = (\text{Acc}_{\text{train}} - \text{Acc}_{\text{val}}) \times 100\;\text{pp}.
+\end{equation}
+
+\subsection{Primer Nivel: Early Stopping, \texorpdfstring{$L_1/L_2$}{L1/L2} y Weight Decay Desacoplado}
+\begin{itemize}
+    \item \textbf{Early Stopping:} detiene iterativamente la optimización cuando $\mathcal{L}_{\text{val}}$ deja de mejorar durante un número determinado de épocas (\textit{patience} $= 4$) y restaura la configuración de parámetros $\theta^*$ correspondiente al mínimo de validación.
+    \item \textbf{Penalizaciones $L_1$ y $L_2$:} añaden términos a la función de costo total:
+    \begin{equation}
+        \mathcal{L}_{\text{total}}(W) = \mathcal{L}_{\text{datos}}(W) + \lambda_1 \|W\|_1 + \lambda_2 \|W\|_2^2.
+    \end{equation}
+    La norma $L_1$ promueve esparsidad individual de coeficientes, mientras $L_2$ encoge pesos grandes suavizando la superficie de decisión.
+    \item \textbf{AdamW (\textit{Decoupled Weight Decay}):} en optimizadores adaptativos como Adam, agregar $L_2$ directamente a la pérdida hace que el término de decaimiento sea dividido por la varianza móvil $\sqrt{\hat{v}_t}$. \texttt{AdamW} desacopla el decaimiento aplicándolo directamente sobre la actualización de los pesos:
+    \begin{equation}
+        \theta_{t+1} = \theta_t - \eta \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda_{\text{wd}}\,\theta_t \right).
+    \end{equation}
+\end{itemize}
+
+\subsection{Segundo Nivel: SpatialDropout2D, Dropout y Batch Normalization}
+\begin{itemize}
+    \item \textbf{SpatialDropout2D vs. Dropout:} en mapas de características convolucionales $\mathbf{A} \in \mathbb{R}^{H \times W \times C}$, píxeles adyacentes comparten alta correlación espacial, por lo que un \texttt{Dropout} estándar por activación apenas regulariza. \texttt{SpatialDropout2D(p)} apaga canales completos ($H \times W$) de manera independiente con probabilidad $p$, evitando la coadaptación entre filtros. En capas densas posteriores se emplea \texttt{Dropout(0.5)}.
+    \item \textbf{Batch Normalization:} normaliza las preactivaciones $z = Wx + b$ dentro de cada mini-lote $\mathcal{B}$ de media $\mu_{\mathcal{B}}$ y varianza $\sigma_{\mathcal{B}}^2$:
+    \begin{equation}
+        \hat{z} = \frac{z - \mu_{\mathcal{B}}}{\sqrt{\sigma_{\mathcal{B}}^2 + \epsilon}}, \qquad y = \gamma \hat{z} + \beta,
+    \end{equation}
+    donde $\gamma$ y $\beta$ son escala y desplazamiento aprendibles. El ruido estocástico de estimación de $\mu_{\mathcal{B}}$ y $\sigma_{\mathcal{B}}^2$ introduce regularización implícita y suaviza el paisaje del gradiente.
+\end{itemize}
+
+\subsection{Tercer Nivel: Data Augmentation en Línea}
+Consiste en aplicar transformaciones que preservan la etiqueta semántica ---volteo horizontal (\texttt{RandomFlip}), rotación (\texttt{RandomRotation}), zoom (\texttt{RandomZoom}) y ajuste de contraste (\texttt{RandomContrast})--- exclusivamente cuando \texttt{training=True}, obligando a la CNN a aprender representaciones invariantes en lugar de memorizar coordenadas fijas de píxeles.
+
+\subsection{Cuarto Nivel: Restricciones Duras sobre Pesos}
+A diferencia de las penalizaciones blandas en la pérdida, las restricciones (\textit{constraints}) proyectan los pesos después de cada paso de gradiente dentro de un conjunto factible:
+\begin{itemize}
+    \item \textbf{Max-Norm ($\|w\|_2 \le c$):} escala cada vector de pesos cuya norma exceda el umbral $c = 3.0$, evitando la explosión de pesos sin forzarlos hacia cero.
+    \item \textbf{Value Clipping:} recorta estrictamente cada componente al intervalo $[a, b] = [-0.5, 0.5]$ mediante $\text{clip}(w, -0.5, 0.5)$.
+\end{itemize}
+
+\subsection{Quinto Nivel: Group Lasso (\texorpdfstring{$L_{2,1}$}{L2,1}) y MC Dropout Bayesiano}
+\begin{itemize}
+    \item \textbf{Group Lasso por Filtro ($L_{2,1}$):} dada una capa convolucional con tensor $W \in \mathbb{R}^{k_h \times k_w \times C_{\text{in}} \times C_{\text{out}}}$, agrupa todos los parámetros pertenecientes al $f$-ésimo filtro de salida y penaliza la suma de sus normas $L_2$:
+    \begin{equation}
+        \Omega_{\text{GL}}(W) = l \sum_{f=1}^{C_{\text{out}}} \sqrt{\sum_{i=1}^{k_h}\sum_{j=1}^{k_w}\sum_{c=1}^{C_{\text{in}}} W_{i,j,c,f}^2 + \epsilon}.
+    \end{equation}
+    Esta penalización induce \textbf{esparsidad estructurada}: lleva a cero filtros completos simultáneamente, habilitando la poda real de canales redundantes.
+    \item \textbf{Monte Carlo Dropout Bayesiano:} interpretando el entrenamiento con Dropout como inferencia variacional aproximada sobre el espacio de pesos, mantener activas las capas \texttt{Dropout(..., training=True)} durante $T$ pasadas hacia adelante sobre la misma entrada $x^*$ genera muestras de la distribución predictiva posterior:
+    \begin{equation}
+        \hat{p}(y \mid x^*) = \frac{1}{T}\sum_{t=1}^{T} f^{\hat{\theta}_t}(x^*), \qquad
+        \sigma(y \mid x^*) = \sqrt{\frac{1}{T}\sum_{t=1}^{T}\left(f^{\hat{\theta}_t}(x^*) - \hat{p}(y \mid x^*)\right)^2}.
+    \end{equation}
+    Así, además de la predicción promediada (ensamble bayesiano), el modelo cuantifica su propia \textbf{incertidumbre epistémica} $\sigma$.
+\end{itemize}
+
+\section{Diseño Orientado a Objetos e Implementación}
+
+Siguiendo la directriz metodológica de la práctica, toda la lógica de cálculo y experimentación quedó encapsulada en cuatro clases dentro del cuaderno \texttt{Practica8\_\allowbreak CNN\_\allowbreak Regularizacion.ipynb}:
+
+\begin{enumerate}
+    \item \texttt{ValueClip(constraints.Constraint)}: implementa la restricción de intervalo $[-0.5, 0.5]$ y su serialización mediante el decorador \texttt{register\_keras\_serializable} de Keras (\texttt{package="Practica8"}).
+    \item \texttt{GroupLassoFilters(regularizers.Regularizer)}: calcula la norma $L_{2,1}$ reduciendo correctamente sobre \texttt{axis=(0, 1, 2)} (alto, ancho y canales de entrada) para preservar los filtros de salida en el eje 3.
+    \item \texttt{FabricaModelosCNN}: clase fábrica con los ocho métodos estáticos constructores de cada arquitectura (\texttt{crear\_cnn\_base}, \texttt{crear\_cnn\_l1\_l2}, \texttt{crear\_cnn\_dropout}, \texttt{crear\_cnn\_batchnorm}, \texttt{crear\_cnn\_augmentation}, \texttt{crear\_cnn\_restricciones}, \texttt{crear\_cnn\_group\_lasso} y \texttt{crear\_cnn\_bayesiana\_mc}).
+    \item \texttt{LaboratorioRegularizacionCNN}: administra la semilla reproducible (\texttt{42}), descarga y particionamiento de CIFAR-10, ejecución estandarizada de experimentos (\texttt{ejecutar\_\allowbreak experimento}), evaluación de divergencia (\texttt{analizar\_\allowbreak divergencia\_\allowbreak base}), inspección de BatchNorm (\texttt{analizar\_\allowbreak parametros\_\allowbreak batchnorm}), estudio comparativo de Group Lasso (\texttt{comparar\_\allowbreak group\_\allowbreak lasso}), análisis de incertidumbre bayesiana (\texttt{visualizar\_\allowbreak incertidumbre\_\allowbreak mc} y \texttt{analizar\_\allowbreak aciertos\_\allowbreak vs\_\allowbreak errores\_\allowbreak mc}) y generación de gráficas globales.
+\end{enumerate}
+
+\begin{lstlisting}[caption={Implementación POO de \texttt{ValueClip} y \texttt{GroupLassoFilters} con registro de serialización en Keras.},label={lst:custom_classes}]
+@tf.keras.utils.register_keras_serializable(package="Practica8")
+class ValueClip(constraints.Constraint):
+    """Restricción dura de pesos y sesgos al intervalo [min_val, max_val]."""
+
+    def __init__(self, min_val=-0.5, max_val=0.5):
+        self.min_val = float(min_val)
+        self.max_val = float(max_val)
+
+    def __call__(self, w):
+        return tf.clip_by_value(w, self.min_val, self.max_val)
+
+    def get_config(self):
+        return {"min_val": self.min_val, "max_val": self.max_val}
+
+
+@tf.keras.utils.register_keras_serializable(package="Practica8")
+class GroupLassoFilters(regularizers.Regularizer):
+    """Regularización L2,1 (Group Lasso) por filtro de salida en capas Conv2D."""
+
+    def __init__(self, l=5e-4):
+        self.l = float(l)
+
+    def __call__(self, weights):
+        # Norma L2 por cada filtro de salida (eje 3); se reduce sobre (0, 1, 2)
+        filter_norms = tf.sqrt(
+            tf.reduce_sum(tf.square(weights), axis=(0, 1, 2)) + 1e-8
+        )
+        return self.l * tf.reduce_sum(filter_norms)
+
+    def get_config(self):
+        return {"l": self.l}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Fragmento de \texttt{FabricaModelosCNN} mostrando los métodos representativos de regularización avanzada.},label={lst:fabrica_cnn}]
+class FabricaModelosCNN:
+    """Fábrica encapsulada de las 8 arquitecturas CNN de la Práctica 08."""
+
+    @staticmethod
+    def crear_cnn_batchnorm():
+        model = models.Sequential(
+            [
+                layers.Input(shape=(32, 32, 3)),
+                layers.Conv2D(32, (3, 3), padding="same", use_bias=False),
+                layers.BatchNormalization(),
+                layers.Activation("relu"),
+                layers.MaxPooling2D((2, 2)),
+                layers.Conv2D(64, (3, 3), padding="same", use_bias=False),
+                layers.BatchNormalization(),
+                layers.Activation("relu"),
+                layers.MaxPooling2D((2, 2)),
+                layers.Flatten(),
+                layers.Dense(256, use_bias=False),
+                layers.BatchNormalization(),
+                layers.Activation("relu"),
+                layers.Dense(10, activation="softmax"),
+            ],
+            name="CNN_BatchNorm",
+        )
+        model.compile(optimizer="adam",
+                      loss="sparse_categorical_crossentropy",
+                      metrics=["accuracy"])
+        return model
+
+    @staticmethod
+    def crear_cnn_bayesiana_mc():
+        inputs = layers.Input(shape=(32, 32, 3))
+        x = layers.Conv2D(32, (3, 3), padding="same", activation="relu")(inputs)
+        x = layers.MaxPooling2D((2, 2))(x)
+        x = layers.Dropout(0.25)(x, training=True)
+
+        x = layers.Conv2D(64, (3, 3), padding="same", activation="relu")(x)
+        x = layers.MaxPooling2D((2, 2))(x)
+        x = layers.Dropout(0.25)(x, training=True)
+
+        x = layers.Flatten()(x)
+        x = layers.Dense(256, activation="relu")(x)
+        x = layers.Dropout(0.5)(x, training=True)
+        outputs = layers.Dense(10, activation="softmax")(x)
+
+        model = models.Model(inputs, outputs, name="CNN_MC_Dropout_Bayesiana")
+        model.compile(optimizer="adam",
+                      loss="sparse_categorical_crossentropy",
+                      metrics=["accuracy"])
+        return model
+\end{lstlisting}
+
+\subsection{Correcciones Técnicas Respecto al Código Guía}
+Durante la validación en \texttt{TensorFlow 2.21.0} / \texttt{Keras 3.15.1} se resolvieron tres detalles críticos presentes en el bosquejo original de la guía:
+\begin{enumerate}
+    \item \textbf{Eje de reducción en \texttt{GroupLassoFilters}:} se especificó explícitamente \texttt{axis=(0, 1, 2)} en \texttt{tf.reduce\_sum} sobre el kernel 4D $(k_h, k_w, C_{\text{in}}, C_{\text{out}})$ para obtener exactamente un escalar por cada filtro de salida.
+    \item \textbf{Extracción del kernel en el conteo de filtros:} \texttt{capa\_conv.get\_weights()} devuelve una lista \texttt{[kernel, bias]}, por lo que el cálculo de norma por filtro se aplicó sobre \texttt{capa\_conv.get\_weights()[0]}.
+    \item \textbf{Rango de entrada en \texttt{RandomContrast} (Keras 3):} en Keras 3.15.1, \texttt{layers.\allowbreak RandomContrast(0.1)} asume por defecto \texttt{value\_range=(0, 255)}. Dado que CIFAR-10 fue normalizado a $[0, 1]$, se especificó \texttt{layers.\allowbreak RandomContrast(0.1, value\_range=(0.0, 1.0))} para mantener la coherencia de escala fotométrica.
+\end{enumerate}
+
+\section{Configuración Experimental}
+
+Todos los modelos se ejecutaron de manera reproducible con semilla global \texttt{42} en Python 3.13 (\texttt{TensorFlow 2.21.0}, \texttt{Keras 3.15.1}, CPU). La partición de datos de \textbf{CIFAR-10} se organizó de la siguiente forma:
+\begin{itemize}
+    \item \textbf{Entrenamiento (\texttt{x\_train}):} $40,000$ imágenes de $32 \times 32 \times 3$, normalizadas al intervalo $[0.0, 1.0]$ en precisión \texttt{float32}.
+    \item \textbf{Validación (\texttt{x\_val}):} últimas $10,000$ imágenes del bloque original de entrenamiento de CIFAR-10.
+    \item \textbf{Prueba (\texttt{x\_test}):} $10,000$ imágenes reservadas para evaluación final (\texttt{model.evaluate}).
+    \item \textbf{Hiperparámetros:} tamaño de lote \texttt{batch\_size = 64}, función de pérdida \texttt{sparse\_\allowbreak categorical\_\allowbreak crossentropy}, optimizador \texttt{Adam} (excepto \texttt{AdamW} con $\eta = 10^{-3}$ y $\lambda_{\text{wd}} = 10^{-4}$ en el modelo $L_1/L_2$), $25$ épocas fijas (y techo de $40$ épocas para \textit{Early Stopping} con \textit{patience} $= 4$).
+\end{itemize}
+
+Respecto a la complejidad arquitectónica, \texttt{CNN\_Base\_Sin\_Regularizacion} posee \textbf{1,116,970} parámetros (doble capa convolucional por bloque: $32 \to 32$ y $64 \to 64$), mientras las variantes de los niveles 1 a 5 emplean una capa convolucional por bloque ($32 \to 64$) para aislar el efecto de cada regularizador, totalizando \textbf{1,070,794} parámetros en los modelos 2, 3, 5, 6, 7 y 8, y \textbf{1,071,850} parámetros en \texttt{CNN\_BatchNorm} (al añadir $\gamma, \beta, \mu, \sigma^2$ de \texttt{BatchNormalization} y eliminar 352 sesgos con \texttt{use\_bias=False}).
+
+\section{Resultados y Análisis Progresivo}
+
+\subsection{Tabla Comparativa Global de los 9 Experimentos}
+
+La Tabla~\ref{tab:comparativa_9_modelos} concentra el desempeño medido al cierre de entrenamiento (o en la época restaurada para \textit{Early Stopping}) y en el conjunto de prueba (\texttt{x\_test}) para todas las configuraciones.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparativa cuantitativa de los 9 modelos CNN entrenados sobre CIFAR-10.}
+\label{tab:comparativa_9_modelos}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+\textbf{Modelo / Técnica} & \textbf{Parám.} & \textbf{Ep.} & \textbf{Ep.} & \textbf{Train} & \textbf{Val} & \textbf{Test} & \textbf{Brecha} & \textbf{Train} & \textbf{Val} & \textbf{Test} \\
+ & & \textbf{Ejec.} & \textbf{Eval.} & \textbf{Acc (\%)} & \textbf{Acc (\%)} & \textbf{Acc (\%)} & \textbf{(pp)} & \textbf{Loss} & \textbf{Loss} & \textbf{Loss} \\
+\midrule
+0. CNN Base (Sin regularizar)   & 1,116,970 & 25 & 25 & 98.44 & 71.41 & 71.23 & 27.03 & 0.0514 & 2.5836 & 2.6209 \\
+1. Early Stopping               & 1,116,970 &  8 &  4 & 78.82 & 73.50 & 72.88 &  5.32 & 0.6117 & 0.7948 & 0.8112 \\
+2. L1 / L2 + AdamW              & 1,070,794 & 25 & 25 & 96.70 & 68.22 & 67.37 & 28.48 & 0.3670 & 1.9606 & 2.0445 \\
+3. SpatialDropout + Dropout     & 1,070,794 & 25 & 25 & 76.53 & 71.66 & 71.18 &  4.87 & 0.6619 & 0.8428 & 0.8515 \\
+4. Batch Normalization          & 1,071,850 & 25 & 25 & 99.74 & 67.94 & 67.42 & 31.80 & 0.0104 & 1.9401 & 1.9397 \\
+5. Data Augmentation            & 1,070,794 & 25 & 25 & 68.04 & 68.99 & 69.27 & -0.95 & 0.8992 & 0.9099 & 0.8949 \\
+6. Max-Norm + Clipping          & 1,070,794 & 25 & 25 & 86.45 & 70.94 & 70.60 & 15.51 & 0.3616 & 1.1395 & 1.1601 \\
+7. Group Lasso ($l=5\times10^{-4}$) & 1,070,794 & 25 & 25 & 98.01 & 68.18 & 67.56 & 29.83 & 0.1377 & 2.4097 & 2.4662 \\
+8. MC Dropout (1 pasada)        & 1,070,794 & 25 & 25 & 76.99 & 73.91 & 73.86 &  3.08 & 0.6451 & 0.7716 & 0.7761 \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{8b. MC Dropout (Ensamble Bayesiano, 30 pasadas estocásticas)}} & \textbf{74.34} & \multicolumn{4}{l@{}}{(evaluado sobre $10,000$ muestras de prueba)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Paso 0 y Primer Nivel: Divergencia del Modelo Base vs. Early Stopping y L1/L2}
+
+La Figura~\ref{fig:divergencia_base_es} ilustra el punto exacto de sobreajuste del modelo base: mientras \texttt{loss} en entrenamiento decrece de manera continua hasta \texttt{0.0514} (época 25, \texttt{98.44\%} Train Acc), \texttt{val\_loss} alcanza su mínimo global en la \textbf{época 4} (\texttt{0.7948}) y diverge progresivamente desde la época 5 (\texttt{0.9118}) hasta \texttt{2.5836} en la época 25 (brecha de \textbf{27.03 pp}). \textit{Early Stopping} detiene la ejecución en la época 8 (\textit{patience} $= 4$) y restaura los pesos de la época 4, elevando la precisión en prueba a \textbf{72.88\%} y contrayendo la brecha a \textbf{5.32 pp}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figuras/fig01_divergencia_base_vs_es.png}
+    \caption{Diagnóstico de divergencia entre \textit{loss} y \textit{val\_loss} en el Modelo Base frente a la parada temprana con \textit{Early Stopping} (época óptima 4, parada en época 8).}
+    \label{fig:divergencia_base_es}
+\end{figure}
+
+En contraste, el modelo \texttt{2. L1/L2 + AdamW} combinó penalización en pesos (\texttt{l2(1e-4)} y \texttt{l1\_l2(1e-5, 1e-4)}) con decaimiento desacoplado (\texttt{weight\_decay=1e-4}) y menor profundidad convolucional, obteniendo \textbf{67.37\%} en Test y una brecha de \textbf{28.48 pp}, ya que las penalizaciones moderadas frenaron la extracción inicial de características sin impedir que la capa densa de 256 unidades memorizara durante las 25 épocas.
+
+\subsection{Segundo Nivel: Dropout Espacial y Batch Normalization}
+\begin{itemize}
+    \item \textbf{\texttt{SpatialDropout2D(0.2) + Dropout(0.5)}:} demostró ser altamente efectivo para controlar el sobreajuste, reduciendo la brecha Train--Val de 27.03 pp (Base) a tan solo \textbf{4.87 pp} (\texttt{76.53\%} Train, \texttt{71.66\%} Val y \textbf{71.18\%} Test Accuracy, con \texttt{Test Loss = 0.8515}).
+    \item \textbf{\texttt{Batch Normalization}:} aceleró drásticamente el descenso sobre entrenamiento, alcanzando prácticamente saturación (\textbf{99.74\%} Train Acc y \texttt{0.0104} Train Loss); sin embargo, al no combinarse con Dropout ni regularización de pesos en la capa densa, el modelo sobreajustó con fuerza (\textbf{31.80 pp} de brecha, \textbf{67.42\%} Test Acc), comprobando que \textit{BatchNorm} por sí solo no sustituye a un regularizador de capacidad en redes pequeñas.
+\end{itemize}
+
+\subsection{Tercer y Cuarto Nivel: Data Augmentation y Restricciones Directas}
+\begin{itemize}
+    \item \textbf{\texttt{Data Augmentation}:} fue la única técnica que exhibió una \textbf{brecha negativa (-0.95 pp)}, con \texttt{68.04\%} Train Acc frente a \texttt{68.99\%} Val Acc y \textbf{69.27\%} Test Acc. Las transformaciones aleatorias continuas (\texttt{RandomFlip}, \texttt{RandomRotation}, \texttt{RandomZoom} y \texttt{RandomContrast}) impidieron la memorización del conjunto de entrenamiento dentro del horizonte de 25 épocas, logrando que las curvas de validación superaran a las de entrenamiento.
+    \item \textbf{\texttt{MaxNorm(3.0) + ValueClip(-0.5, 0.5)}:} acotó exitosamente la magnitud de los pesos, reduciendo la brecha de sobreajuste a \textbf{15.51 pp} con \textbf{70.60\%} Test Accuracy y \texttt{1.1601} Test Loss (muy inferior al \texttt{2.6209} del Modelo Base).
+\end{itemize}
+
+\subsection{Quinto Nivel: Group Lasso (\texorpdfstring{$l = 5\times 10^{-4}$ vs. $l = 5\times 10^{-3}$}{l = 5e-4 vs. l = 5e-3})}
+
+La Tabla~\ref{tab:group_lasso} y la Figura~\ref{fig:group_lasso} comparan la distribución de normas $L_2$ por filtro de salida en \texttt{Conv1} (32 filtros) y \texttt{Conv2} (64 filtros) bajo dos intensidades de penalización \textit{Group Lasso} $L_{2,1}$, tomando como umbral de inactividad $\|w_f\|_2 < 10^{-3}$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparativa de poda estructurada de filtros en Group Lasso ($L_{2,1}$).}
+\label{tab:group_lasso}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Configuración} & \textbf{Capa} & \textbf{Filtros $< 10^{-3}$} & \textbf{Norma Mín.} & \textbf{Mediana} & \textbf{Norma Máx.} & \textbf{Test Acc (\%)} \\
+\midrule
+$l = 5\times 10^{-4}$ & Conv1 & \textbf{0 / 32} (0.0\%) & 0.505970 & 0.8879 & 1.0521 & \textbf{67.56\%} \\
+$l = 5\times 10^{-4}$ & Conv2 & \textbf{4 / 64} (6.2\%) & 0.000284 & 2.1568 & 2.7822 & 67.56\% \\
+\multicolumn{2}{@{}l}{\textit{Total inactivos ($l=5\times 10^{-4}$)}} & \textbf{4 / 96} (4.2\%) & \multicolumn{4}{l@{}}{Train Acc: 98.01\% \textbar{} Val Acc: 68.18\% \textbar{} Brecha: 29.83 pp} \\
+\midrule
+$l = 5\times 10^{-3}$ & Conv1 & \textbf{11 / 32} (34.4\%) & 0.000000 & 0.5099 & 1.1448 & \textbf{66.46\%} \\
+$l = 5\times 10^{-3}$ & Conv2 & \textbf{12 / 64} (18.8\%) & 0.000165 & 0.6059 & 1.1714 & 66.46\% \\
+\multicolumn{2}{@{}l}{\textit{Total inactivos ($l=5\times 10^{-3}$)}} & \textbf{23 / 96} (24.0\%) & \multicolumn{4}{l@{}}{Train Acc: 96.32\% \textbar{} Val Acc: 68.24\% \textbar{} Brecha: 28.08 pp} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figuras/fig02_group_lasso_filtros.png}
+    \caption{Norma $L_2$ ordenada por filtro de salida en \texttt{Conv1} y \texttt{Conv2} para \textit{Group Lasso} con $l=5\times 10^{-4}$ (azul) frente a $l=5\times 10^{-3}$ (rojo).}
+    \label{fig:group_lasso}
+\end{figure}
+
+Incrementar diez veces el coeficiente $l$ comprimió la mediana de norma de Conv2 de \texttt{2.1568} a \texttt{0.6059} y multiplicó casi por seis la cantidad de filtros anulados (de \textbf{4/96} a \textbf{23/96}, casi una cuarta parte de la red convolucional podada de forma estructurada), con una ligera caída de \textbf{1.10 pp} en exactitud de prueba (\texttt{67.56\%} a \texttt{66.46\%}).
+
+\subsection{Quinto Nivel: Monte Carlo Dropout Bayesiano (30 Pasadas Estocásticas)}
+
+El modelo \texttt{8. MC Dropout} no solo obtuvo el \textbf{mejor desempeño individual} de toda la práctica (\textbf{73.86\%} Test Acc con una pasada, brecha de apenas \textbf{3.08 pp} y mínima pérdida de prueba \texttt{0.7761}), sino que al promediar $T=30$ pasadas estocásticas sobre el conjunto completo de prueba su exactitud ascendió a \textbf{74.34\%}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figuras/fig03_mc_dropout_muestras4.png}
+    \caption{Distribución de probabilidad media $\pm$ desviación estándar epistémica ($T=30$ pasadas MC Dropout) sobre las primeras 4 imágenes de prueba de CIFAR-10.}
+    \label{fig:mc_muestras4}
+\end{figure}
+
+La Figura~\ref{fig:mc_aciertos_errores} y la Tabla~\ref{tab:mc_5vs5} comparan la incertidumbre $\sigma$ obtenida sobre una muestra aleatoria de 5 aciertos y 5 errores (\texttt{seed=42}) junto con los promedios globales de las $10,000$ imágenes de prueba.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figuras/fig04_mc_dropout_aciertos_vs_errores.png}
+    \caption{Comparativa MC Dropout ($T=30$ pasadas) de 5 aciertos (izquierda) frente a 5 errores (derecha) con barras de error $\pm \sigma$.}
+    \label{fig:mc_aciertos_errores}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Incertidumbre epistémica ($T=30$ pasadas MC Dropout) en muestra 5 vs. 5 y población global de prueba ($N=10,000$).}
+\label{tab:mc_5vs5}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Tipo} & \textbf{Índice Test} & \textbf{Clase Real} & \textbf{Predicción} & \textbf{Prob. Media} & \textbf{$\sigma$ (Pred.)} & \textbf{$\sigma$ Media (10 Cl.)} \\
+\midrule
+Acierto & \texttt{\#909}  & Barco  & Barco   & 0.8915 & 0.1718 & 0.0424 \\
+Acierto & \texttt{\#4337} & Auto   & Auto    & 0.7468 & 0.2407 & 0.0738 \\
+Acierto & \texttt{\#4392} & Perro  & Perro   & 0.5089 & 0.2575 & 0.0872 \\
+Acierto & \texttt{\#6527} & Perro  & Perro   & 0.8940 & 0.1810 & 0.0397 \\
+Acierto & \texttt{\#7719} & Pájaro & Pájaro  & 0.5403 & 0.3490 & 0.1078 \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Promedio muestra 5 Aciertos}} & 0.7163 & \textbf{0.2400} & \textbf{0.0702} \\
+\midrule
+Error   & \texttt{\#889}  & Ciervo & Rana    & 0.8220 & 0.1520 & 0.0400 \\
+Error   & \texttt{\#5290} & Gato   & Perro   & 0.4959 & 0.2202 & 0.0746 \\
+Error   & \texttt{\#7397} & Ciervo & Rana    & 0.6922 & 0.2587 & 0.0596 \\
+Error   & \texttt{\#7657} & Pájaro & Caballo & 0.3734 & 0.2526 & 0.0876 \\
+Error   & \texttt{\#9774} & Perro  & Gato    & 0.3726 & 0.1717 & 0.0676 \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Promedio muestra 5 Errores}} & 0.5512 & \textbf{0.2110} & \textbf{0.0659} \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Promedio global Test ($N=10,000$): Aciertos vs. Errores}} & -- & \textbf{0.1865 vs. 0.2377} & \textbf{0.0535 vs. 0.0814} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Visualizaciones Globales Comparativas}
+
+Las Figuras~\ref{fig:global_2x2}, \ref{fig:brecha} y \ref{fig:resumen_barras} sintetizan el comportamiento dinámico de entrenamiento, validación, brecha de sobreajuste y exactitud final entre los nueve modelos evaluados.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figuras/fig05_comparativa_global_2x2.png}
+    \caption{Curvas de evolución por época (Exactitud y Pérdida en Entrenamiento y Validación) para los 9 modelos sobre CIFAR-10.}
+    \label{fig:global_2x2}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figuras/fig06_brecha_overfitting.png}
+    \caption{Evolución por época de la brecha de sobreajuste ($\text{Train Acc} - \text{Val Acc}$) en puntos porcentuales.}
+    \label{fig:brecha}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figuras/fig07_resumen_barras_final.png}
+    \caption{Síntesis final de exactitud en Entrenamiento frente a Prueba (\texttt{x\_test}) para los 9 modelos evaluados.}
+    \label{fig:resumen_barras}
+\end{figure}
+
+\clearpage
+\section{Cuestionario de Evaluación}
+
+\begin{enumerate}
+    \item \textbf{Diagnóstico de Overfitting (\textit{Modelo Base} vs. \textit{Early Stopping}):} \\
+    En \texttt{CNN\_Base\_Sin\_Regularizacion}, \texttt{val\_loss} alcanzó su mínimo global en la \textbf{época 4} (\texttt{val\_loss = 0.7948}). A partir de la época 5 (\texttt{0.9118}) comenzó a divergir continuamente al alza hasta llegar a \textbf{2.5836} en la época 25, mientras la pérdida de entrenamiento descendió sin freno hasta \textbf{0.0514} (brecha Train--Val de \textbf{27.03 pp}). Por su parte, \textit{Early Stopping} (\texttt{patience=4}, \texttt{restore\_best\_weights=True}) detectó que no hubo mejora tras la época 4, detuvo el entrenamiento en la \textbf{época 8} y restauró los pesos óptimos de la época 4 (\texttt{val\_loss = 0.7948}), reduciendo la brecha a \textbf{5.32 pp} y elevando \texttt{Test Accuracy} a \textbf{72.88\%}.
+
+    \item \textbf{Interacción de capas (\texttt{use\_bias=False} antes de \texttt{BatchNormalization}):} \\
+    Una capa convolucional o densa con sesgo calcula $z = Wx + b$. Al aplicar \texttt{BatchNormalization}, la capa resta la media del mini-lote:
+    \begin{equation}
+        z - \mu_{\mathcal{B}} = (Wx + b) - (\mu_{Wx} + b) = Wx - \mu_{Wx}.
+    \end{equation}
+    El término constante $b$ se \textbf{cancela algebraicamente}, mientras su función de desplazamiento queda reemplazada por el parámetro aprendible $\beta$ de la propia normalización por lotes. Desactivar el sesgo (\texttt{use\_bias=False}) ahorra parámetros redundantes (32 en Conv1, 64 en Conv2 y 256 en Dense $= 352$ parámetros innecesarios) y evita actualizaciones espurias de gradiente sobre $b$.
+
+    \item \textbf{Comprensión de modelos (\textit{Group Lasso} con $l = 5\times 10^{-4}$ vs. $l = 5\times 10^{-3}$):} \\
+    Con $l = 5\times 10^{-4}$ únicamente \textbf{0/32} filtros de Conv1 y \textbf{4/64} filtros de Conv2 (total \textbf{4/96}, $4.2\%$) cayeron por debajo del umbral $\|w_f\|_2 < 10^{-3}$. Al incrementar el hiperparámetro diez veces a $l = 5\times 10^{-3}$, el número de filtros anulados creció a \textbf{11/32} en Conv1 y \textbf{12/64} en Conv2 (total \textbf{23/96}, $24.0\%$), comprobando la poda estructurada de filtros completos que caracteriza a la norma $L_{2,1}$, con una leve penalización en capacidad generalizadora (\texttt{66.46\%} Test Acc frente a \texttt{67.56\%}).
+
+    \item \textbf{Incertidumbre Bayesiana (\textit{MC Dropout} en 5 aciertos vs. 5 errores):} \\
+    Evaluando $T=30$ pasadas estocásticas sobre el conjunto completo de prueba ($N=10,000$), el ensamble bayesiano elevó la exactitud a \textbf{74.34\%} (frente a \texttt{73.86\%} en una sola pasada) y mostró una separación poblacional clara en la incertidumbre epistémica: en la clase predicha, $\sigma$ promedio aumentó un \textbf{+27.5\%} en los errores (\textbf{0.2377}) frente a los aciertos (\textbf{0.1865}), y promediando las 10 clases el incremento en los errores fue de \textbf{+52.1\%} (\textbf{0.0814} vs. \textbf{0.0535}). En la muestra aleatoria puntual de 5 vs. 5 (\texttt{seed=42}), la media muestral fue de \textbf{0.2400} en aciertos frente a \textbf{0.2110} en errores (\texttt{0.0702} vs. \texttt{0.0659} en las 10 clases), debido a que dicho subconjunto incluyó dos aciertos fronterizos de alta duda (\texttt{\#7719} Pájaro con $p=0.5403, \sigma=0.3490$ y \texttt{\#4392} Perro con $p=0.5089, \sigma=0.2575$) junto con un error sobreconfiado (\texttt{\#889} Ciervo $\to$ Rana con $p=0.8220, \sigma=0.1520$), evidenciando que aunque existen errores individuales seguros en pares visualmente similares, en promedio poblacional la desviación estándar predice de manera consistente las regiones de ambigüedad e imprecisión del modelo.
+\end{enumerate}
+
+\section{Conclusiones}
+
+El estudio experimental demostró que la regularización no actúa de forma uniforme ni independiente de la profundidad y optimización de la red:
+\begin{enumerate}
+    \item \textbf{Mejor desempeño global y calibración:} \texttt{8. MC Dropout Bayesiano} logró tanto la mayor exactitud individual (\textbf{73.86\%} Test Acc, \texttt{3.08 pp} de brecha) como el máximo global de toda la práctica al promediar 30 pasadas estocásticas (\textbf{74.34\%}), proporcionando además una métrica cuantitativa de incertidumbre epistémica útil para detectar predicciones poco confiables.
+    \item \textbf{Eficiencia de detención temprana y Dropout espacial:} \texttt{Early Stopping} alcanzó \textbf{72.88\%} en apenas 8 épocas (pesos de la época 4), ahorrando más de dos tercios del cómputo respecto a entrenar 25 épocas sin regularizar; \texttt{SpatialDropout2D + Dropout} redujo la brecha a \textbf{4.87 pp} con \textbf{71.18\%} Test Acc.
+    \item \textbf{Comportamiento de Data Augmentation y BatchNorm:} \textit{Data Augmentation} eliminó por completo el sobreajuste positivo (\textbf{-0.95 pp}), requiriendo más épocas para explotar todo su techo de exactitud, mientras \textit{BatchNorm} aceleró la convergencia en entrenamiento (\texttt{99.74\%}) pero exige regularizadores adicionales (como Dropout o Weight Decay) para no memorizar en 25 épocas.
+    \item \textbf{Poda estructurada y restricciones duras:} \textit{Group Lasso} demostró su utilidad práctica al comprimir a casi cero 23 de 96 filtros al escalar $l = 5\times 10^{-3}$, y la combinación \texttt{MaxNorm + ValueClip} recortó a casi la mitad la brecha base (\texttt{15.51 pp}, \texttt{70.60\%} Test Acc). Todo el flujo quedó limpiamente encapsulado en clases POO reutilizables y serializables.
+\end{enumerate}
+
+\end{document}

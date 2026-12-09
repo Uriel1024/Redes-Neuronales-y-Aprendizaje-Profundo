@@ -1,0 +1,570 @@
+% !TeX spellcheck = es_MX
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks,plainpages=false,pdfpagelabels]{hyperref}
+
+\newcommand{\hrules}{\rule{\linewidth}{0.5mm}}
+\newcommand{\toprule}{\hline\noalign{\smallskip}}
+\newcommand{\midrule}{\noalign{\smallskip}\hline\noalign{\smallskip}}
+\newcommand{\bottomrule}{\noalign{\smallskip}\hline}
+\renewcommand{\arraystretch}{1.15}
+
+\AtBeginDocument{%
+	\renewcommand{\contentsname}{Contenido}%
+	\renewcommand{\listfigurename}{Índice de Figuras}%
+	\renewcommand{\figurename}{Figura}%
+	\renewcommand{\tablename}{Tabla}%
+	\renewcommand{\refname}{Referencias}%
+	\renewcommand{\lstlistingname}{Código}%
+}
+
+% Formato de encabezados y pies de página (equivalente autónomo a fancyhdr)
+\makeatletter
+\def\ps@escom{%
+	\def\@oddhead{\vbox to 18pt{\vss\hbox to \textwidth{\small\textit{Práctica 10: Red Recursiva Profunda (CNN-BiLSTM)}\hfill\textit{ESCOM -- IPN}}\kern3pt\hrule height 0.4pt}}%
+	\def\@evenhead{\@oddhead}%
+	\def\@oddfoot{\hfill\thepage\hfill}%
+	\def\@evenfoot{\@oddfoot}%
+}
+\long\def\@makecaption#1#2{%
+	\vskip\abovecaptionskip
+	\sbox\@tempboxa{\small\textbf{#1:} #2}%
+	\ifdim \wd\@tempboxa >\hsize
+		\small\textbf{#1:} #2\par
+	\else
+		\global\@minipagefalse
+		\hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+	\fi
+	\vskip\belowcaptionskip
+}
+\makeatother
+\pagestyle{escom}
+\setlength{\headheight}{18pt}
+
+% Configuración de estilo para listados de código Python
+\definecolor{codebg}{rgb}{0.97,0.97,0.98}
+\definecolor{codeframe}{rgb}{0.82,0.84,0.88}
+\definecolor{codekw}{rgb}{0.0,0.28,0.67}
+\definecolor{codecomment}{rgb}{0.25,0.48,0.25}
+\definecolor{codestr}{rgb}{0.65,0.16,0.16}
+
+\lstdefinestyle{pythonstyle}{
+	language=Python,
+	backgroundcolor=\color{codebg},
+	frame=single,
+	rulecolor=\color{codeframe},
+	basicstyle=\ttfamily\footnotesize,
+	keywordstyle=\color{codekw}\bfseries,
+	commentstyle=\color{codecomment}\itshape,
+	stringstyle=\color{codestr},
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	numbersep=8pt,
+	breaklines=true,
+	showstringspaces=false,
+	tabsize=4,
+	captionpos=b,
+	inputencoding=utf8,
+	extendedchars=true,
+	literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	         {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	         {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+	         {¿}{{?`}}1 {¡}{{!`}}1 {—}{{---}}1
+}
+\lstset{style=pythonstyle}
+
+\begin{document}
+	
+	\hypersetup{pageanchor=false}
+	\begin{titlepage}
+		\centering
+		
+		\begin{minipage}{0.2\textwidth}
+			\begin{flushleft}
+				\includegraphics[width=\textwidth]{logo_ipn.png}
+			\end{flushleft}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.5\textwidth}
+			\centering
+			{\scshape\Large Instituto Politécnico Nacional} \\[0.3cm]
+			{\scshape\large Escuela Superior de Cómputo}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.2\textwidth}
+			\begin{flushright}
+				\includegraphics[width=\textwidth]{logo_escom.png}
+			\end{flushright}
+		\end{minipage}
+		
+		\vspace{1.5cm}
+		
+		{\large\textbf{Ingeniería en Inteligencia Artificial}} \\[1.5cm]
+		
+		{\Large\textbf{Redes Neuronales y Aprendizaje Profundo}} \\[2cm]
+		
+		\hrules
+		\vspace{0.4cm}
+		{\huge\bfseries Práctica 10: Red Recursiva Profunda (CNN-BiLSTM)} \\[0.4cm]
+		\hrules
+		\vspace{2.5cm}
+		
+		% --- INFORMACIÓN PERSONAL ---
+		\begin{minipage}{0.8\textwidth}
+			\begin{flushleft} \large
+				\textbf{Profesor:} \\
+				Saúl de la O Torres \\[1cm]
+				
+				\textbf{Alumno:} \\
+				Velázquez Arrieta Eduardo Uriel
+			\end{flushleft}
+		\end{minipage}
+		
+		\vfill
+		
+		{\large Fecha de entrega: Diciembre 2026}
+		
+	\end{titlepage}
+	\hypersetup{pageanchor=true}
+	\pagenumbering{roman}
+	
+	\newpage
+	\tableofcontents % Índice de contenido
+	\vspace{1cm}
+	\listoffigures    % Índice de imágenes
+	\newpage
+	\pagenumbering{arabic}
+	\emergencystretch=2.5em
+	
+	\section{Introducción y Marco Teórico}
+	
+	El análisis de sentimientos (\textit{Sentiment Analysis}) en Procesamiento del Lenguaje Natural (NLP) requiere capturar simultáneamente dos niveles de información presentes en el texto humano: por un lado, \textbf{patrones léxicos locales} o frases clave ($n$-gramas como \textit{``muy buena''}, \textit{``waste of time''} o \textit{``pérdida de tiempo''}); y por otro, el \textbf{contexto secuencial global} que determina el alcance de negaciones, matices adversativos (\textit{``empezó lenta, pero el final fue una obra maestra''}) y cambios de polaridad a lo largo de la oración.
+	
+	Para resolver ambos requerimientos de manera sinérgica, en esta práctica se construye, entrena, evalúa y optimiza una arquitectura híbrida profunda \textbf{CNN + RNN (BiLSTM)} en TensorFlow/Keras, organizada bajo programación orientada a objetos en el cuaderno \texttt{Practica10\_Red\_Recursiva\_Profunda.ipynb} y evaluada sobre dos conjuntos reales de reseñas cinematográficas:
+	\begin{enumerate}
+		\item \textbf{IMDb (Inglés):} $50\,000$ reseñas reales ($25\,000$ de entrenamiento y $25\,000$ de prueba) pre-tokenizadas por frecuencia, truncadas o rellenadas a longitud $L = 250$.
+		\item \textbf{FilmAffinity (Español):} $4\,800$ críticas cinematográficas reales en español ($2\,400$ negativas con calificación $1\text{--}4$ y $2\,400$ positivas con calificación $7\text{--}10$), procesadas de extremo a extremo mediante la capa nativa \texttt{TextVectorization} para aceptar texto directo (\texttt{tf.string}) sin desfase de índices y conservando diacríticos propios del idioma español.
+	\end{enumerate}
+	
+	\subsection{Fundamento Matemático de la Arquitectura Híbrida CNN-BiLSTM}
+	
+	\subsubsection{Capa de Incrustación (\textit{Embedding})}
+	Dada una secuencia de enteros $w = (w_1, w_2, \dots, w_T) \in \{0, \dots, V-1\}^T$, la capa \texttt{Embedding} proyecta cada índice de vocabulario mediante una matriz entrenable $E \in \mathbb{R}^{V \times d}$ hacia un espacio vectorial denso continuo:
+	\begin{equation}
+		X = [e_{w_1};\; e_{w_2};\; \dots;\; e_{w_T}] \in \mathbb{R}^{T \times d},
+	\end{equation}
+	donde $V$ representa el tamaño del vocabulario y $d = 128$ la dimensión de cada vector denso.
+	
+	\subsubsection{Bloque Convolucional 1D y Agrupación Temporal (\texttt{Conv1D} + \texttt{MaxPooling1D})}
+	Cada filtro $k \in \{1, \dots, F\}$ de ancho $K$ (\textit{kernel\_size}) recorre ventanas contiguas de $K$ palabras (equivalente a extraer $K$-gramas) aplicando una transformación lineal seguida de la activación ReLU:
+	\begin{equation}
+		c_{t, k} = \max\!\left(0,\; W_k \cdot X_{t : t+K-1} + b_k\right), \qquad t = 1, \dots, T - K + 1.
+	\end{equation}
+	Posteriormente, \texttt{MaxPooling1D} con tamaño de ventana $p = 2$ selecciona la activación máxima en cada par consecutivo de pasos, reduciendo la longitud temporal de entrada a la capa recurrente aproximadamente a la mitad:
+	\begin{equation}
+		T' = \left\lfloor \frac{T - K + 1}{p} \right\rfloor.
+	\end{equation}
+	Para la configuración base de IMDb ($T = 250$, $K = 5$, $p = 2$), la secuencia se comprime de $250$ palabras a $T' = 123$ pasos temporales de características locales antes de entrar a la etapa recurrente.
+	
+	\subsubsection{Memoria Bidireccional de Largo-Corto Plazo (\texttt{Bidirectional(LSTM)})}
+	Una celda LSTM controla el flujo de información mediante tres compuertas diferenciables (olvido $f_t$, entrada $i_t$ y salida $o_t$) y una celda de memoria $c_t$:
+	\begin{align}
+		f_t &= \sigma(W_f [h_{t-1}, z_t] + b_f), & i_t &= \sigma(W_i [h_{t-1}, z_t] + b_i), \\
+		\tilde{c}_t &= \tanh(W_c [h_{t-1}, z_t] + b_c), & c_t &= f_t \odot c_{t-1} + i_t \odot \tilde{c}_t, \\
+		o_t &= \sigma(W_o [h_{t-1}, z_t] + b_o), & h_t &= o_t \odot \tanh(c_t).
+	\end{align}
+	Al envolver la capa LSTM con \texttt{Bidirectional}, dos redes independientes recorren la secuencia comprimida: una hacia adelante ($\overrightarrow{h}_t$, de izquierda a derecha) y otra hacia atrás ($\overleftarrow{h}_t$, de derecha a izquierda), concatenando ambos contextos en una representación conjunta $[\overrightarrow{h}_{T'}, \overleftarrow{h}_1] \in \mathbb{R}^{2 u}$, donde $u = 64$ unidades por dirección produce un vector de $128$ características.
+	
+	\subsubsection{Regularización y Clasificación Binaria}
+	Tras aplicar \texttt{Dropout}($0.5$) y una capa densa oculta de $32$ neuronas ReLU, la neurona final con función sigmoide estima la probabilidad posterior de sentimiento positivo:
+	\begin{equation}
+		\hat{y} = \sigma(w^\top a + b) = \frac{1}{1 + e^{-(w^\top a + b)}} \in (0, 1),
+	\end{equation}
+	optimizando la función de pérdida de entropía cruzada binaria (\textit{Binary Cross-Entropy}):
+	\begin{equation}
+		\mathcal{L}(y, \hat{y}) = -\frac{1}{N}\sum_{i=1}^{N} \Big[ y_i \log(\hat{y}_i) + (1 - y_i)\log(1 - \hat{y}_i) \Big].
+	\end{equation}
+	
+	\section{Desarrollo}
+	
+	\subsection{Diseño Orientado a Objetos del Sistema}
+	
+	Atendiendo la indicación de la práctica de encapsular el modelo y permitir modificar sus componentes principales mediante atributos de clase, la implementación se estructuró en dos clases modulares dentro de \texttt{Practica10\_Red\_Recursiva\_Profunda.ipynb}:
+	\begin{itemize}
+		\item \texttt{ClasificadorSentimientosCNNBiLSTM}: parametriza en su constructor \texttt{vocab\_size}, \texttt{max\_len}, \texttt{embedding\_dim}, \texttt{conv\_layers} (tupla de pares $(\text{filters}, \text{kernel\_size})$ para soportar uno o múltiples bloques convolucionales), \texttt{pool\_size}, \texttt{lstm\_units}, \texttt{bidirectional}, \texttt{dropout\_rate}, \texttt{dense\_units}, \texttt{learning\_rate}, \texttt{usar\_text\_vectorization}, \texttt{standardize}, además de los atributos de mejora \texttt{spatial\_dropout}, \texttt{use\_multi\_pooling} y \texttt{l2\_reg}.
+		\item \texttt{LaboratorioSentimientosNLP}: coordina la descarga y preparación de los datasets de IMDb y FilmAffinity en español, el registro de tiempos de entrenamiento, la generación de curvas de aprendizaje, matrices de confusión, análisis de sobreajuste y tablas comparativas.
+	\end{itemize}
+	
+	\begin{lstlisting}[caption={Atributos configurables de \texttt{ClasificadorSentimientosCNNBiLSTM} y mecanismo de construcción flexible.}]
+class ClasificadorSentimientosCNNBiLSTM:
+    def __init__(
+        self,
+        nombre="CNN-BiLSTM Base",
+        vocab_size=10000,
+        max_len=250,
+        embedding_dim=128,
+        conv_layers=((64, 5),),
+        pool_size=2,
+        lstm_units=64,
+        bidirectional=True,
+        dropout_rate=0.5,
+        dense_units=32,
+        learning_rate=0.001,
+        usar_text_vectorization=False,
+        standardize="lower_and_strip_punctuation",
+        # ****************************
+        # MEJORA INCLUIDA
+        # Atributos para regularización espacial, pooling múltiple y L2
+        # ****************************
+        spatial_dropout=0.0,
+        use_multi_pooling=False,
+        l2_reg=0.0,
+        recurrent_dropout=0.0,
+        seed=42,
+    ):
+        ...
+	\end{lstlisting}
+	
+	\subsection{Partes 1, 2 y 3: Modelo Base CNN-BiLSTM en IMDb (Inglés)}
+	
+	El corpus de IMDb se cargó con \texttt{vocab\_size = 10\,000} y \texttt{max\_len = 250}, obteniendo $25\,000$ reseñas de entrenamiento ($12\,500$ negativas y $12\,500$ positivas), $25\,000$ reseñas de prueba equilibradas y un diccionario \texttt{word\_index} de $88\,584$ palabras. La arquitectura base \texttt{IMDb\_Base\_k\_5\_1\_Conv1D} concentra $1\,391\,233$ parámetros entrenables ($5.31\;\text{MB}$), distribuidos como detalla la Tabla~\ref{tab:resumen_imdb_base}.
+	
+	\begin{table}[!htbp]
+		\centering
+		\caption{Arquitectura por capas de \texttt{IMDb\_Base\_k\_5\_1\_Conv1D}.}
+		\label{tab:resumen_imdb_base}
+		\begin{tabular}{@{}llrr@{}}
+			\toprule
+			\textbf{Capa (Tipo)} & \textbf{Forma de Salida} & \textbf{Parámetros} & \textbf{\% del Total} \\
+			\midrule
+			\texttt{embedding (Embedding)} & \texttt{(None, 250, 128)} & 1,280,000 & 92.00\% \\
+			\texttt{conv1d (Conv1D, k=5, 64)} & \texttt{(None, 246, 64)} & 41,024 & 2.95\% \\
+			\texttt{max\_pooling1d (MaxPooling1D)} & \texttt{(None, 123, 64)} & 0 & 0.00\% \\
+			\texttt{bidirectional (BiLSTM, 64)} & \texttt{(None, 128)} & 66,048 & 4.75\% \\
+			\texttt{dropout (Dropout 0.5)} & \texttt{(None, 128)} & 0 & 0.00\% \\
+			\texttt{dense (Dense 32, ReLU)} & \texttt{(None, 32)} & 4,128 & 0.30\% \\
+			\texttt{dense\_1 (Dense 1, Sigmoid)} & \texttt{(None, 1)} & 33 & $<$0.01\% \\
+			\midrule
+			\textbf{Total entrenable} & --- & \textbf{1,391,233} & \textbf{100.00\%} \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	El modelo se entrenó durante $4$ épocas con \texttt{batch\_size = 64} y \texttt{validation\_split = 0.2} ($20\,000$ muestras de entrenamiento en $313$ pasos/época y $5\,000$ de validación), acumulando un tiempo total de $\mathbf{387.52\;\text{s}}$:
+	\begin{itemize}
+		\item \textbf{Época 1:} \texttt{accuracy = 77.10\%}, \texttt{loss = 0.4529} $|$ \texttt{val\_accuracy = 87.16\%}, \texttt{val\_loss = 0.3124}.
+		\item \textbf{Época 2:} \texttt{accuracy = 91.39\%}, \texttt{loss = 0.2267} $|$ \texttt{val\_accuracy = 87.78\%}, \texttt{val\_loss = 0.3104} (mínima pérdida de validación).
+		\item \textbf{Época 3:} \texttt{accuracy = 94.73\%}, \texttt{loss = 0.1536} $|$ \texttt{val\_accuracy = 85.02\%}, \texttt{val\_loss = 0.3810}.
+		\item \textbf{Época 4:} \texttt{accuracy = 95.11\%}, \texttt{loss = 0.1391} $|$ \texttt{val\_accuracy = 86.24\%}, \texttt{val\_loss = 0.4203}.
+	\end{itemize}
+	
+	En la evaluación final sobre las $25\,000$ reseñas de prueba de IMDb (Tabla~\ref{tab:metricas_imdb_base}), el modelo obtuvo una pérdida de \textbf{0.4872}, una exactitud global de \textbf{83.90\%} y un \textbf{F1-Score (macro) de 0.8381}. La matriz de confusión (Figura~\ref{fig:imdb_matriz_base}) refleja $11\,397$ verdaderos negativos ($45.6\%$), $1\,103$ falsos positivos ($4.4\%$), $2\,922$ falsos negativos ($11.7\%$) y $9\,578$ verdaderos positivos ($38.3\%$).
+	
+	\begin{table}[!htbp]
+		\centering
+		\caption{Reporte de clasificación del modelo base en IMDb ($25\,000$ reseñas de prueba).}
+		\label{tab:metricas_imdb_base}
+		\begin{tabular}{@{}lcccc@{}}
+			\toprule
+			\textbf{Clase} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Soporte} \\
+			\midrule
+			Negativa & 0.7959 & 0.9118 & 0.8499 & 12,500 \\
+			Positiva & 0.8967 & 0.7662 & 0.8264 & 12,500 \\
+			\midrule
+			\textbf{Accuracy global} & --- & --- & \textbf{0.8390} & 25,000 \\
+			\textbf{Promedio Macro} & 0.8463 & 0.8390 & \textbf{0.8381} & 25,000 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figuras/fig1_imdb_curvas_base.png}
+		\caption{Curvas de exactitud y pérdida en IMDb para el modelo base (\texttt{kernel\_size=5}, $4$ épocas).}
+		\label{fig:imdb_curvas_base}
+	\end{figure}
+	
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=0.58\textwidth]{figuras/fig2_imdb_matriz_base.png}
+		\caption{Matriz de confusión del modelo base sobre las $25\,000$ reseñas de prueba de IMDb.}
+		\label{fig:imdb_matriz_base}
+	\end{figure}
+	
+	\section{Actividades Entregables (Versión en Inglés --- IMDb)}
+	
+	\subsection{Actividad 1: Prueba con Texto Nuevo y Comparación contra Solución de Referencia}
+	
+	Se contrastó la función procedimental de referencia propuesta en la práctica (\texttt{predecir\_sentimiento}) frente al método encapsulado \texttt{modelo\_en\_base.predecir\_texto\_imdb(...)}, verificando equivalencia numérica exacta (\texttt{Diff vs Ref = 0.000000}) en las $7$ reseñas de prueba e incorporando adicionalmente el modo mejorado con conservación de apóstrofes (\texttt{preservar\_contracciones=True}). La Tabla~\ref{tab:inferencia_imdb} concentra los resultados observados.
+	
+	\begin{table}[!htbp]
+		\centering
+		\caption{Inferencia en IMDb: solución de referencia vs. implementación POO base y modo con contracciones.}
+		\label{tab:inferencia_imdb}
+		\footnotesize
+		\setlength{\tabcolsep}{4pt}
+		\begin{tabular}{@{}p{5.8cm}llp{4.4cm}@{}}
+			\toprule
+			\textbf{Reseña evaluada (Inglés)} & \textbf{Ref. / POO Base} & \textbf{Diff} & \textbf{Observación / UNK} \\
+			\midrule
+			\textit{``The movie started slow, but the ending was a masterpiece and the acting was brilliant.''} & Positiva (92.00\%) & 0.000000 & Sin tokens \texttt{<UNK>} \\
+			\textit{``Worst film ever. A complete waste of time and money, terrible plot.''} & Negativa (0.13\%) & 0.000000 & Sin tokens \texttt{<UNK>} \\
+			\textit{``It was okay, not great but not terrible either.''} & Negativa (40.60\%) & 0.000000 & Polaridad neutra/mixta \\
+			\textit{``The movie started slow, but the ending was a masterpiece.''} & Negativa (44.51\%) & 0.000000 & Sin cláusula de cierre \\
+			\textit{``I wanted to love this film, yet the script had zero emotion and felt boring.''} & Negativa (5.81\%) & 0.000000 & Contraste con \textit{boring} \\
+			\textit{``Not bad at all, surprisingly entertaining with strong performances.''} & Positiva (99.19\%) & 0.000000 & Capta negación positiva \\
+			\textit{``I didn't enjoy the plot and the pacing wasn't good at all.''} & Positiva (73.20\%) & 0.000000 & \texttt{UNK=['wasnt']}; con contracciones: \textbf{60.60\%} (\texttt{UNK=[]}) \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	El diagnóstico sobre el diccionario de IMDb explica la importancia léxica de las contracciones: \texttt{"didn't"} aparece en \texttt{word\_index["didn't"] = 155} y \texttt{"wasn't"} en el índice $283$, mientras que la limpieza agresiva \texttt{re.sub(r'[\textasciicircum a-zA-Z\textbackslash s]', '', ...)} los transforma en \texttt{"didnt"} y \texttt{"wasnt"} ($15\,422 > 10\,000$, mapeado a \texttt{<UNK>}). Al activar \texttt{preservar\_contracciones=True} (\texttt{\# MEJORA INCLUIDA}), desaparece el token desconocido y la probabilidad positiva se reduce en $12.60$ puntos porcentuales ($73.20\% \rightarrow 60.60\%$). Asimismo, la diferencia entre la primera reseña ($92.00\%$) y la cuarta ($44.51\%$) confirma cómo la presencia de \textit{``and the acting was brilliant''} al final de la secuencia desplaza el estado oculto de la BiLSTM hacia el polo positivo.
+	
+	\subsection{Actividad 2: Análisis de Sobreajuste (\textit{Overfitting})}
+	
+	Para medir con exactitud cuándo la topología base deja de generalizar y empieza a memorizar el conjunto de entrenamiento, se entrenó una sonda idéntica (\texttt{IMDb Sonda Sobreajuste}) durante $7$ épocas ($597.16\;\text{s}$), obteniendo al final de la época 7 una pérdida en prueba de $0.6542$, exactitud de $83.92\%$ y F1-Macro de $0.8387$. La Tabla~\ref{tab:sobreajuste_imdb} y la Figura~\ref{fig:imdb_overfitting} muestran la evolución época por época.
+	
+	\begin{table}[!htbp]
+		\centering
+		\caption{Evolución de entrenamiento vs. validación a lo largo de $7$ épocas en IMDb.}
+		\label{tab:sobreajuste_imdb}
+		\begin{tabular}{@{}cccccc@{}}
+			\toprule
+			\textbf{Época} & \textbf{Acc Train} & \textbf{Acc Val} & \textbf{Brecha (Train $-$ Val)} & \textbf{Loss Train} & \textbf{Loss Val} \\
+			\midrule
+			1 & 77.10\% & 87.16\% & $-10.05\%$ & 0.4529 & 0.3124 \\
+			\textbf{2} & \textbf{91.39\%} & \textbf{87.78\%} & \textbf{$+3.61\%$} & \textbf{0.2267} & \textbf{0.3104 (mín.)} \\
+			\textbf{3} & \textbf{94.73\%} & \textbf{85.02\%} & \textbf{$+9.71\%$} & \textbf{0.1536} & \textbf{0.3810} \\
+			4 & 95.11\% & 86.24\% & $+8.87\%$ & 0.1391 & 0.4203 \\
+			5 & 95.31\% & 85.86\% & $+9.44\%$ & 0.1337 & 0.4399 \\
+			6 & 96.81\% & 87.16\% & $+9.65\%$ & 0.0927 & 0.4171 \\
+			7 & 98.15\% & 85.84\% & $+12.31\%$ & 0.0576 & 0.5627 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	Se identifica empíricamente que el punto óptimo de generalización ocurre en la \textbf{Época 2} (\texttt{val\_loss = 0.3104}, \texttt{val\_accuracy = 87.78\%}). A partir de la \textbf{Época 3} comienza claramente el sobreajuste: \texttt{val\_loss} repunta a $0.3810$ mientras \texttt{loss} de entrenamiento cae a $0.1536$ y la brecha de exactitud salta de $+3.61\%$ a $+9.71\%$, alcanzando $+12.31\%$ en la época 7 ($98.15\%$ vs. $85.84\%$, \texttt{val\_loss = 0.5627}).
+	
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figuras/fig3_imdb_overfitting.png}
+		\caption{Diagnóstico de sobreajuste en IMDb durante $7$ épocas (mínimo de \texttt{val\_loss} en la Época 2).}
+		\label{fig:imdb_overfitting}
+	\end{figure}
+	
+	\subsection{Actividad 3: Experimento de Arquitectura (\texttt{kernel\_size=3} y Doble \texttt{Conv1D})}
+	
+	En la instancia \texttt{IMDb\_Exp3\_k\_3\_2\_Conv1D} se sustituyó \texttt{kernel\_size=5} por \texttt{kernel\_size=3} y se apiló una segunda etapa convolucional antes de la \texttt{BiLSTM}: \texttt{Conv1D(64, 3)} $\rightarrow$ \texttt{MaxPooling1D(2)} ($250 \rightarrow 248 \rightarrow 124$) seguida de \texttt{Conv1D(64, 3)} $\rightarrow$ \texttt{MaxPooling1D(2)} ($124 \rightarrow 122 \rightarrow 61$). Con ello se redujeron los parámetros totales de $1\,391\,233$ a $1\,387\,201$ ($5.29\;\text{MB}$), repartidos en $1\,280\,000$ (\texttt{Embedding}), $24\,640$ (\texttt{conv1d\_2}), $12\,352$ (\texttt{conv1d\_3}), $66\,048$ (\texttt{BiLSTM}), $4\,128$ (\texttt{dense\_4}) y $33$ (\texttt{dense\_5}).
+	
+	\begin{table}[!htbp]
+		\centering
+		\caption{Comparativa cuantitativa entre el modelo base (\texttt{1 Conv1D, k=5}) y el Experimento 3 (\texttt{2 Conv1D, k=3}) en IMDb ($25\,000$ muestras de prueba).}
+		\label{tab:exp3_imdb}
+		\small
+		\setlength{\tabcolsep}{5pt}
+		\begin{tabular}{@{}lccc@{}}
+			\toprule
+			\textbf{Métrica} & \textbf{Base (1 Conv1D, k=5)} & \textbf{Exp3 (2 Conv1D, k=3)} & \textbf{Diferencia} \\
+			\midrule
+			Pasos hacia BiLSTM & 123 & \textbf{61} & $-50.4\%$ pasos \\
+			Parámetros totales & 1,391,233 & \textbf{1,387,201} & $-4,032$ \\
+			Tiempo (4 épocas) & 387.52 s & \textbf{181.49 s} & \textbf{$-53.2\%$} \\
+			Pérdida en prueba & 0.4872 & \textbf{0.4574} & $-0.0298$ \\
+			Exactitud (\textit{Accuracy}) & 83.90\% & \textbf{85.35\%} & \textbf{$+1.45\;\text{pp}$} \\
+			F1-Score (Macro) & 0.8381 & \textbf{0.8533} & \textbf{$+1.51\;\text{pp}$} \\
+			F1 Negativa / Positiva & 0.8499 / 0.8264 & \textbf{0.8587 / 0.8479} & $+0.88 / +2.15\;\text{pp}$ \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=0.96\textwidth]{figuras/fig4_imdb_exp_arquitectura.png}
+		\caption{Comparativa de desempeño en prueba y tiempo total de entrenamiento entre IMDb Base y Experimento 3.}
+		\label{fig:imdb_exp_arquitectura}
+	\end{figure}
+	
+	Los resultados demuestran una doble ganancia: al comprimir los pasos de $123$ a $61$ antes de la capa recurrente, \textbf{el tiempo de entrenamiento disminuye en 53.2\%} ($387.52\;\text{s} \rightarrow 181.49\;\text{s}$) y simultáneamente la capacidad de abstracción jerárquica de trigramas eleva el \textbf{F1-Score Macro en $+1.51$ puntos porcentuales} ($0.8381 \rightarrow 0.8533$).
+	
+	\subsection{Actividad 4: Pregunta de Reflexión (\texttt{Conv1D} antes de \texttt{BiLSTM})}
+	
+	\textbf{¿Por qué colocamos la capa \texttt{Conv1D} antes de la capa \texttt{LSTM} y no al revés?}
+	\begin{enumerate}
+		\item \textbf{Reducción del costo secuencial $O(T)$ mediante \texttt{MaxPooling1D}:} una red LSTM procesa la secuencia de forma estrictamente secuencial porque $h_t$ depende de $h_{t-1}$, impidiendo paralelizar a lo largo del tiempo. Al ubicar \texttt{Conv1D} + \texttt{MaxPooling1D(2)} antes, la secuencia de $250$ tokens se comprime a $123$ pasos con un bloque (y a $61$ pasos con dos bloques), recortando a la mitad o a la cuarta parte las iteraciones recurrentes y atenuando el desvanecimiento del gradiente. Esto se validó directamente en la Actividad 3 con la caída del $53.2\%$ en tiempo de cómputo.
+		\item \textbf{Jerarquía de $n$-gramas locales hacia contexto global:} \texttt{Conv1D} opera en paralelo como extractor de patrones locales ($3$-gramas o $5$-gramas invariantes a la posición), entregando a la \texttt{BiLSTM} una secuencia compacta de características semánticas sobre la cual resulta mucho más sencillo modelar dependencias largas y negaciones bidireccionales.
+		\item \textbf{Desventaja del orden inverso (\texttt{LSTM} $\rightarrow$ \texttt{Conv1D}):} obligaría a la BiLSTM a iterar sobre los $250$ pasos crudos (con alta carga temporal y ruido de relleno \textit{padding}) y a activar \texttt{return\_sequences=True} solo para aplicar filtros locales tardíamente.
+	\end{enumerate}
+	
+	\section{Parte 4: Adaptación Completa al Español (\texttt{TextVectorization} + FilmAffinity)}
+	
+	Dado que los antiguos conectores de Hugging Face para \textit{MuchoCine} quedaron obsoletos (y el archivo remoto \texttt{corpusCine.zip} devuelve HTTP 404), se empleó un corpus real de críticas cinematográficas en español extraído de \textbf{FilmAffinity} desde GitHub, con respaldo automático local en \texttt{filmaffinity\_criticas.csv}. Al descartar notas intermedias ($5\text{--}6$ en escala $1\text{--}10$), se consolidó un conjunto perfectamente balanceado de $\mathbf{4\,800}$ reseñas ($2\,400$ negativas con nota $1\text{--}4$ y $2\,400$ positivas con nota $7\text{--}10$), con longitud promedio de $260.5$ palabras (mediana de $215$). La partición estratificada $80/20$ generó $\mathbf{3\,840}$ muestras de entrenamiento y $\mathbf{960}$ de prueba.
+	
+	Integrar \texttt{TextVectorization(max\_tokens=15000, output\_sequence\_length=200)} (adaptada únicamente con \texttt{X\_train\_es}) dentro del modelo \texttt{Espanol\_Base\_TextVectorization} permite recibir cadenas \texttt{tf.string} directamente sin desfase de índices $+3$ y conservando acentos propios del español. El modelo cuenta con $\mathbf{2\,031\,233}$ parámetros ($7.75\;\text{MB}$): $1\,920\,000$ en \texttt{Embedding(15000, 128)}, $41\,024$ en \texttt{Conv1D(64, 5)}, $66\,048$ en \texttt{BiLSTM(64)}, $4\,128$ en \texttt{Dense(32)} y $33$ en \texttt{Dense(1)}.
+	
+	Al entrenar por $5$ épocas (\texttt{batch\_size = 32}, \texttt{validation\_split = 0.2}, $96$ pasos/época) durante $\mathbf{68.03\;\text{s}}$, la exactitud de entrenamiento creció de $57.26\%$ (época 1) hasta $98.08\%$ (época 5), mientras que la pérdida de validación tocó su mínimo en la \textbf{Época 2} (\texttt{val\_loss = 0.4864}, \texttt{val\_accuracy = 77.99\%}) y ascendió a $0.7597$ en la época 5 debido al menor volumen del corpus en español ($3\,840$ vs. $25\,000$ reseñas de IMDb). En las $960$ reseñas de prueba alcanzó \textbf{77.40\%} de exactitud, \textbf{0.7739} de F1-Score Macro y pérdida de $0.7856$ (Tabla~\ref{tab:metricas_es_base} y Figuras~\ref{fig:es_curvas_base}--\ref{fig:es_matriz_base}), con matriz de confusión $TN=381$ ($39.7\%$), $FP=99$ ($10.3\%$), $FN=118$ ($12.3\%$) y $TP=362$ ($37.7\%$).
+	
+	\begin{table}[!htbp]
+		\centering
+		\caption{Reporte de clasificación de \texttt{Espanol\_Base\_TextVectorization} ($960$ reseñas de prueba).}
+		\label{tab:metricas_es_base}
+		\begin{tabular}{@{}lcccc@{}}
+			\toprule
+			\textbf{Clase} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Soporte} \\
+			\midrule
+			Negativa & 0.7635 & 0.7937 & 0.7783 & 480 \\
+			Positiva & 0.7852 & 0.7542 & 0.7694 & 480 \\
+			\midrule
+			\textbf{Accuracy global} & --- & --- & \textbf{0.7740} & 960 \\
+			\textbf{Promedio Macro} & 0.7744 & 0.7740 & \textbf{0.7739} & 960 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figuras/fig5_es_curvas_base.png}
+		\caption{Curvas de aprendizaje del modelo base en español (FilmAffinity + \texttt{TextVectorization}, $5$ épocas).}
+		\label{fig:es_curvas_base}
+	\end{figure}
+	
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=0.58\textwidth]{figuras/fig6_es_matriz_base.png}
+		\caption{Matriz de confusión del modelo base en español sobre las $960$ reseñas de prueba.}
+		\label{fig:es_matriz_base}
+	\end{figure}
+	
+	\subsection{Pruebas de Inferencia con Frases Nuevas en Español}
+	
+	Se evaluaron las $4$ frases base de la práctica junto con $6$ frases nuevas diseñadas para poner a prueba acentuación (\textit{``pérdida''} frente a \textit{``perdida''}), concesiones adversativas (\textit{``aunque''}, \textit{``pero''}) y dobles negaciones. El modelo base en español acertó \textbf{9 de 10 frases} (Tabla~\ref{tab:inferencia_es}), fallando únicamente en la primera frase por el fuerte sesgo inicial de \textit{``empezó un poco lenta''} ($0.70\%$) y discriminando correctamente la frase 9 (\textit{``perdida... fascinante''}, $96.19\%$) frente a la frase 2 (\textit{``pérdida de tiempo''}, $0.59\%$).
+	
+	\begin{table}[!htbp]
+		\centering
+		\caption{Resultados de inferencia cualitativa en español: Modelo Base vs. \texttt{\# MEJORA INCLUIDA}.}
+		\label{tab:inferencia_es}
+		\footnotesize
+		\begin{tabular}{@{}p{7.1cm}ccc@{}}
+			\toprule
+			\textbf{Frase de prueba en español} & \textbf{Esperada} & \textbf{ES Base} & \textbf{ES Mejora Incluida} \\
+			\midrule
+			1. \textit{La película empezó un poco lenta, pero el final fue una verdadera obra maestra.} & Pos & Neg (0.70\%) & Neg (17.02\%) \\
+			2. \textit{Qué pérdida de tiempo y dinero, el guion es terrible y las actuaciones son pésimas.} & Neg & \textbf{Neg (0.59\%)} & \textbf{Neg (5.87\%)} \\
+			3. \textit{No es la mejor película del año, pero entretiene bastante y tiene buena música.} & Pos & \textbf{Pos (95.59\%)} & \textbf{Pos (54.16\%)} \\
+			4. \textit{Me aburrí muchísimo, estuve a punto de salirme del cine a la mitad.} & Neg & \textbf{Neg (3.57\%)} & \textbf{Neg (21.06\%)} \\
+			5. \textit{Un desperdicio total de talento; la fotografía está muy cuidada pero la historia no tiene sentido.} & Neg & \textbf{Neg (7.39\%)} & \textbf{Neg (15.01\%)} \\
+			6. \textit{Me encantó de principio a fin, el director logró mantener la tensión y el suspenso en cada escena.} & Pos & \textbf{Pos (99.27\%)} & \textbf{Pos (74.11\%)} \\
+			7. \textit{Aunque muchos la criticaron, a mí me pareció una cinta brillante, emotiva e inolvidable.} & Pos & \textbf{Pos (92.87\%)} & Neg (49.44\%) \\
+			8. \textit{Ni los efectos especiales logran salvar un libreto tan aburrido, lento y predecible.} & Neg & \textbf{Neg (0.34\%)} & \textbf{Neg (5.44\%)} \\
+			9. \textit{La niña estuvo perdida en el bosque durante la escena inicial, pero luego la película resultó fascinante.} & Pos & \textbf{Pos (96.19\%)} & \textbf{Pos (88.21\%)} \\
+			10. \textit{Esperaba una obra maestra y terminé decepcionado con un cierre flojo y sin emoción.} & Neg & \textbf{Neg (3.48\%)} & \textbf{Neg (25.83\%)} \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\section{Comparación Inglés vs. Español y Mejoras Incluidas}
+	
+	\subsection{Comparación entre la Versión 1 (IMDb) y la Versión 2 (Español)}
+	\begin{enumerate}
+		\item \textbf{Volumen de datos y capacidad paramétrica:} IMDb aporta $25\,000$ ejemplos de entrenamiento ($6.5\times$ más que FilmAffinity con $3\,840$), lo que provoca que en el modelo base en español la matriz \texttt{Embedding(15000, 128)} concentre el $94.5\%$ de los parámetros ($1\,920\,000$ de $2\,031\,233$) y sature los datos de entrenamiento desde la época 2--3 (\texttt{val\_loss = 0.7597} en época 5).
+		\item \textbf{Preprocesamiento e integridad lingüística:} la versión de IMDb depende de limpieza con expresiones regulares que mutilan contracciones (\texttt{wasnt}) y requiere desfase manual $+3$. La versión en español elimina ambos problemas integrando \texttt{TextVectorization} dentro del grafo del modelo y preservando vocales acentuadas y la letra \textit{ñ}.
+		\item \textbf{Regularización y arquitectura requerida:} mientras IMDb cuenta con suficiente masa crítica para aprovechar una pirámide de dos capas \texttt{Conv1D} y \textit{pooling} temporal dual, el corpus en español se beneficia más de reducir la dimensión del embedding ($128 \rightarrow 96$), usar \texttt{SpatialDropout1D} y evitar el promedio global sin máscara sobre secuencias cortas rellenas con ceros.
+	\end{enumerate}
+	
+	\subsection{Implementación de \texttt{\# MEJORA INCLUIDA} y Resultados Comparativos}
+	
+	Siguiendo la instrucción de la práctica, se implementaron y marcaron explícitamente mediante bloques \texttt{\# MEJORA INCLUIDA} las siguientes optimizaciones sobre el código POO: (i) \texttt{SpatialDropout1D(0.25)} previo a \texttt{Conv1D}, (ii) regularización $L_2 = 10^{-4}$ en la capa densa oculta, (iii) pirámide de doble \texttt{Conv1D(64, k=3)} con \textit{pooling} temporal dual (\texttt{GlobalMaxPooling1D} + \texttt{GlobalAveragePooling1D}) para IMDb, (iv) topología compacta (\texttt{embedding\_dim=96}, \texttt{Conv1D(64, k=3)}, \texttt{BiLSTM(48)}) para español, (v) \texttt{EarlyStopping(restore\_best\_weights=True)} + \texttt{ReduceLROnPlateau}, y (vi) preservación de apóstrofes en inferencia de IMDb.
+	
+	\begin{lstlisting}[caption={Fragmento de \texttt{Practica10\_Red\_Recursiva\_Profunda.ipynb} marcado con \texttt{\# MEJORA INCLUIDA}.}]
+# ****************************
+# MEJORA INCLUIDA
+# Implementacion y evaluacion de variantes mejoradas para IMDb y FilmAffinity
+# ****************************
+modelo_en_mejorado = ClasificadorSentimientosCNNBiLSTM(
+    nombre="IMDb Mejora Incluida",
+    vocab_size=10000, max_len=250, embedding_dim=128,
+    conv_layers=((64, 3), (64, 3)), pool_size=2, lstm_units=64,
+    bidirectional=True, dropout_rate=0.5, spatial_dropout=0.25,
+    use_multi_pooling=True, dense_units=32, l2_reg=1e-4, learning_rate=0.001,
+)
+modelo_es_mejorado = ClasificadorSentimientosCNNBiLSTM(
+    nombre="Español Mejora Incluida",
+    vocab_size=15000, max_len=200, embedding_dim=96,
+    conv_layers=((64, 3),), pool_size=2, lstm_units=48,
+    bidirectional=True, dropout_rate=0.5, spatial_dropout=0.25,
+    use_multi_pooling=False, dense_units=32, l2_reg=1e-4, learning_rate=8e-4,
+    usar_text_vectorization=True,
+)
+	\end{lstlisting}
+	
+	\begin{itemize}
+		\item \textbf{IMDb Mejora Incluida:} \texttt{EarlyStopping} detuvo el entrenamiento en la época 3 restaurando automáticamente los pesos de la \textbf{Época 1} (\texttt{val\_accuracy = 88.56\%}, \texttt{val\_loss = 0.2947}) en apenas $\mathbf{120.11\;\text{s}}$ ($-69.0\%$ frente a IMDb Base). En prueba sobre $25\,000$ reseñas alcanzó \textbf{87.15\%} de exactitud ($+3.25\;\text{pp}$), \textbf{0.8715} de F1-Score Macro y pérdida de \textbf{0.3086} ($-36.7\%$), con desempeño equilibrado entre Negativa ($F_1=0.8713$) y Positiva ($F_1=0.8717$).
+		\item \textbf{Español Mejora Incluida:} redujo la huella paramétrica en $25.9\%$ ($2\,031\,233 \rightarrow 1\,505\,025$ parámetros) y el tiempo de entrenamiento en $38.8\%$ ($68.03\;\text{s} \rightarrow 41.63\;\text{s}$), restaurando los pesos de la \textbf{Época 3} (\texttt{val\_accuracy = 85.55\%}, \texttt{val\_loss = 0.4391}) tras $6$ épocas. En prueba ($960$ reseñas) superó la barrera del $80\%$ con \textbf{80.10\%} de exactitud ($+2.70\;\text{pp}$), \textbf{0.7999} de F1-Score Macro ($+2.60\;\text{pp}$) y pérdida de \textbf{0.5386} ($-31.4\%$), acertando además $8/10$ frases cualitativas (con la frase 7 en frontera $49.44\%$). En una prueba preliminar previa con \texttt{GlobalAveragePooling1D} sin enmascaramiento sobre español ($78.33\%$, pérdida $0.4648$), se comprobó que promediar $\sim 185$ posiciones de relleno cero sesgaba frases cortas hacia la clase negativa, razón por la cual la versión definitiva optó por la arquitectura compacta con \texttt{use\_multi\_pooling=False}.
+	\end{itemize}
+	
+	\begin{table}[!htbp]
+		\centering
+		\caption{Resumen global de los cinco modelos entrenados en Práctica 10.}
+		\label{tab:resumen_global_p10}
+		\footnotesize
+		\setlength{\tabcolsep}{4.5pt}
+		\begin{tabular}{@{}lrrrrr@{}}
+			\toprule
+			\textbf{Modelo} & \textbf{Paráms.} & \textbf{Tiempo} & \textbf{Acc. Test} & \textbf{F1-Macro} & \textbf{Loss Test} \\
+			\midrule
+			\texttt{IMDb Base (k=5, 1 Conv1D)} & 1,391,233 & 387.52 s & 83.90\% & 0.8381 & 0.4872 \\
+			\texttt{IMDb Exp3 (k=3, 2 Conv1D)} & 1,387,201 & 181.49 s & 85.35\% & 0.8533 & 0.4574 \\
+			\textbf{\texttt{IMDb Mejora Incluida}} & \textbf{1,391,297} & \textbf{120.11 s} & \textbf{87.15\%} & \textbf{0.8715} & \textbf{0.3086} \\
+			\midrule
+			\texttt{Español Base (TextVectorization)} & 2,031,233 & 68.03 s & 77.40\% & 0.7739 & 0.7856 \\
+			\textbf{\texttt{Español Mejora Incluida}} & \textbf{1,505,025} & \textbf{41.63 s} & \textbf{80.10\%} & \textbf{0.7999} & \textbf{0.5386} \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=0.98\textwidth]{figuras/fig7_comparativa_mejoras.png}
+		\caption{Comparativa global de exactitud, F1-Score Macro y tiempo de entrenamiento entre modelos base, Experimento 3 y variantes con \texttt{\# MEJORA INCLUIDA}.}
+		\label{fig:comparativa_mejoras}
+	\end{figure}
+	
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figuras/fig8_imdb_curvas_mejorado.png}
+		\caption{Curvas de entrenamiento de \texttt{IMDb Mejora Incluida} (\texttt{EarlyStopping} restaura Época 1 con \texttt{val\_loss = 0.2947}).}
+		\label{fig:imdb_curvas_mejorado}
+	\end{figure}
+	
+	\begin{figure}[!htbp]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figuras/fig9_es_curvas_mejorado.png}
+		\caption{Curvas de entrenamiento de \texttt{Español Mejora Incluida} (\texttt{SpatialDropout1D(0.25) + Conv1D(k=3) + BiLSTM(48) + EarlyStopping} restaurando Época 3 con \texttt{val\_loss = 0.4391}; el rótulo superior del cuaderno corresponde a la plantilla compartida).}
+		\label{fig:es_curvas_mejorado}
+	\end{figure}
+	
+	\section{Conclusiones}
+	
+	\begin{enumerate}
+		\item La arquitectura híbrida \textbf{CNN + BiLSTM} demostró una sinergia directa entre la detección local de $n$-gramas mediante \texttt{Conv1D} y el modelado contextual bidireccional de largo alcance de \texttt{BiLSTM}, alcanzando en su configuración base \textbf{83.90\%} en IMDb ($25\,000$ muestras de prueba) y \textbf{77.40\%} en FilmAffinity ($960$ muestras de prueba).
+		\item Reducir el ancho del filtro a \texttt{kernel\_size=3} y apilar un segundo bloque \texttt{Conv1D + MaxPooling1D} comprimió la longitud temporal de entrada a la BiLSTM de $123$ a $61$ pasos, disminuyendo el tiempo de entrenamiento en \textbf{53.2\%} ($387.52\;\text{s} \rightarrow 181.49\;\text{s}$) e incrementando el F1-Score Macro en \textbf{$+1.51\;\text{pp}$} ($0.8381 \rightarrow 0.8533$).
+		\item El análisis de sobreajuste reveló que las matrices de \texttt{Embedding} de vocabulario amplio ($10\,000\text{--}15\,000$ palabras) inducen memorización temprana a partir de la época 2--3, disparando \texttt{val\_loss} si se continúa entrenando sin control de parada temprana.
+		\item La encapsulación orientada a objetos facilitó incorporar mejoras sistemáticas (\texttt{\# MEJORA INCLUIDA}) que elevaron la exactitud en prueba a \textbf{87.15\%} en IMDb (pérdida $0.3086$ en $120.11\;\text{s}$) y \textbf{80.10\%} en español (pérdida $0.5386$ en $41.63\;\text{s}$), integrando además preservación de contracciones y manejo nativo de acentos en español con \texttt{TextVectorization}.
+	\end{enumerate}
+	
+	\begin{thebibliography}{9}
+		\bibitem{hochreiter1997} S. Hochreiter y J. Schmidhuber, ``Long Short-Term Memory,'' \textit{Neural Computation}, vol. 9, no. 8, pp. 1735--1780, 1997.
+		\bibitem{kim2014} Y. Kim, ``Convolutional Neural Networks for Sentence Classification,'' en \textit{Proc. EMNLP}, pp. 1746--1751, 2014.
+		\bibitem{maas2011} A. L. Maas et al., ``Learning Word Vectors for Sentiment Analysis,'' en \textit{Proc. ACL-HLT}, pp. 142--150, 2011.
+		\bibitem{keras_docs} F. Chollet et al., ``Keras: TextVectorization, Conv1D and Bidirectional LSTM API Documentation,'' TensorFlow 2.21 / Keras 3, 2026.
+	\end{thebibliography}
+
+\end{document}

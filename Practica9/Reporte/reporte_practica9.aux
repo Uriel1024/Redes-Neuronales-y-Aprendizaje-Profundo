@@ -1,0 +1,53 @@
+\relax 
+\providecommand \babel@aux [2]{\global \let \babel@toc \@gobbletwo }
+\@nameuse{bbl@beforestart}
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\babel@aux{spanish}{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introducción y Marco Teórico}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Extracción Visual y Transición Espacial a Temporal}{1}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Procesamiento Secuencial Bidireccional (BiLSTM)}{2}{subsection.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Pérdida CTC y Decodificación Voraz}{2}{subsection.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Desarrollo}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Diseño Orientado a Objetos de la Implementación}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}Implementación corregida de \texttt  {CTCLayer} y definición base en \texttt  {CRNNBase} dentro de \texttt  {Practica9\_Red\_Recurrente\_Profunda.ipynb}.}{3}{lstlisting.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Primera Parte y Parte 2.1: CRNN Base de 3 Dígitos}{4}{subsection.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Arquitectura y transformación de dimensiones de \texttt  {CRNN\_OCR\_Alumnos} ($3$ dígitos, $28 \times 84$).}}{4}{table.1}\protected@file@percent }
+\newlabel{tab:arch_base3}{{1}{4}{Arquitectura y transformación de dimensiones de \texttt {CRNN\_OCR\_Alumnos} ($3$ dígitos, $28 \times 84$)}{table.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Evolución por época de \texttt  {CRNN\_OCR\_Alumnos} ($3$ dígitos) durante el entrenamiento.}}{5}{table.2}\protected@file@percent }
+\newlabel{tab:hist_base3}{{2}{5}{Evolución por época de \texttt {CRNN\_OCR\_Alumnos} ($3$ dígitos) durante el entrenamiento}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Predicciones individuales sobre $6$ muestras de prueba del modelo base \texttt  {CRNN\_OCR\_Alumnos} ($3$ dígitos).}}{5}{figure.1}\protected@file@percent }
+\newlabel{fig:base3_preds}{{1}{5}{Predicciones individuales sobre $6$ muestras de prueba del modelo base \texttt {CRNN\_OCR\_Alumnos} ($3$ dígitos)}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Curvas de pérdida (izquierda) y precisión por dígito (derecha) del modelo base de $3$ dígitos.}}{5}{figure.2}\protected@file@percent }
+\newlabel{fig:base3_curvas}{{2}{5}{Curvas de pérdida (izquierda) y precisión por dígito (derecha) del modelo base de $3$ dígitos}{figure.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Matriz de confusión global del modelo base de $3$ dígitos ($6{,}000$ dígitos evaluados en prueba).}}{6}{figure.3}\protected@file@percent }
+\newlabel{fig:base3_cm}{{3}{6}{Matriz de confusión global del modelo base de $3$ dígitos ($6{,}000$ dígitos evaluados en prueba)}{figure.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Principales pares de dígitos confundidos en la matriz global de \texttt  {CRNN\_OCR\_Alumnos}.}}{6}{table.3}\protected@file@percent }
+\newlabel{tab:pares_conf}{{3}{6}{Principales pares de dígitos confundidos en la matriz global de \texttt {CRNN\_OCR\_Alumnos}}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Actividad de Escalabilidad: CRNN Base de 4 Dígitos}{6}{subsection.2.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Predicciones en prueba del modelo base escalado a $4$ dígitos ($28 \times 112$ píxeles, \texttt  {Reshape((28, 448))}).}}{7}{figure.4}\protected@file@percent }
+\newlabel{fig:base4_preds}{{4}{7}{Predicciones en prueba del modelo base escalado a $4$ dígitos ($28 \times 112$ píxeles, \texttt {Reshape((28, 448))})}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Parte 2.2: CRNN con Pérdida CTC (Longitud Variable 2--4 Dígitos)}{7}{subsection.2.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Evolución de la pérdida CTC en entrenamiento y validación para secuencias de longitud variable ($2$--$4$ dígitos).}}{8}{figure.5}\protected@file@percent }
+\newlabel{fig:ctc_curva}{{5}{8}{Evolución de la pérdida CTC en entrenamiento y validación para secuencias de longitud variable ($2$--$4$ dígitos)}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Predicciones en prueba de \texttt  {CRNN\_CTC} sobre secuencias de $2$, $3$ y $4$ dígitos sin segmentación previa.}}{8}{figure.6}\protected@file@percent }
+\newlabel{fig:ctc_preds}{{6}{8}{Predicciones en prueba de \texttt {CRNN\_CTC} sobre secuencias de $2$, $3$ y $4$ dígitos sin segmentación previa}{figure.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Experimentos Complementarios del Cuestionario Técnico}{8}{subsection.2.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.5.1}Experimento A (Pregunta 1): Ablación sin \texttt  {Permute((2, 1, 3))}}{8}{subsubsection.2.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Experimento A: Comparativa de precisión de validación por época (izquierda) y desempeño final en prueba con y sin \texttt  {Permute((2, 1, 3))} (derecha).}}{9}{figure.7}\protected@file@percent }
+\newlabel{fig:ablation_permute}{{7}{9}{Experimento A: Comparativa de precisión de validación por época (izquierda) y desempeño final en prueba con y sin \texttt {Permute((2, 1, 3))} (derecha)}{figure.7}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.5.2}Experimento B (Pregunta 3): Traza temporal CTC con dígitos repetidos}{9}{subsubsection.2.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Experimento B: Emisión temporal frame a frame ($28$ pasos) de \texttt  {CRNN\_CTC} sobre dígitos repetidos mostrando la inserción automática del token \textit  {blank} (\texttt  {-}).}}{10}{figure.8}\protected@file@percent }
+\newlabel{fig:traza_rep}{{8}{10}{Experimento B: Emisión temporal frame a frame ($28$ pasos) de \texttt {CRNN\_CTC} sobre dígitos repetidos mostrando la inserción automática del token \textit {blank} (\texttt {-})}{figure.8}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.5.3}Experimento C (Pregunta 5): Reto Práctico de Matrículas de Autos}{10}{subsubsection.2.5.3}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}Implementación del reto de la Pregunta 5 en \texttt  {CRNNMatriculasCTC}.}{10}{lstlisting.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Curva de pérdida CTC de \texttt  {CRNNMatriculasCTC} ($37$ clases, \texttt  {MAX\_LEN=7}, $49$ pasos temporales).}}{11}{figure.9}\protected@file@percent }
+\newlabel{fig:mat_curva}{{9}{11}{Curva de pérdida CTC de \texttt {CRNNMatriculasCTC} ($37$ clases, \texttt {MAX\_LEN=7}, $49$ pasos temporales)}{figure.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Experimento C: Predicciones de \texttt  {CRNNMatriculasCTC} sobre placas alfanuméricas de $5$, $6$ y $7$ caracteres.}}{11}{figure.10}\protected@file@percent }
+\newlabel{fig:mat_preds}{{10}{11}{Experimento C: Predicciones de \texttt {CRNNMatriculasCTC} sobre placas alfanuméricas de $5$, $6$ y $7$ caracteres}{figure.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Resumen comparativo de todos los modelos CRNN entrenados y evaluados en la práctica.}}{12}{table.4}\protected@file@percent }
+\newlabel{tab:resumen_modelos}{{4}{12}{Resumen comparativo de todos los modelos CRNN entrenados y evaluados en la práctica}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Cuestionario de Comprensión Técnica}{12}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Conclusiones}{13}{section.4}\protected@file@percent }
+\gdef \@abspage@last{16}

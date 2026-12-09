@@ -1,0 +1,9 @@
+\contentsline {figure}{\numberline {1}{\ignorespaces Curvas de exactitud y pérdida en IMDb para el modelo base (\texttt {kernel\_size=5}, $4$ épocas).}}{5}{figure.1}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Matriz de confusión del modelo base sobre las $25\,000$ reseñas de prueba de IMDb.}}{5}{figure.2}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Diagnóstico de sobreajuste en IMDb durante $7$ épocas (mínimo de \texttt {val\_loss} en la Época 2).}}{7}{figure.3}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Comparativa de desempeño en prueba y tiempo total de entrenamiento entre IMDb Base y Experimento 3.}}{8}{figure.4}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Curvas de aprendizaje del modelo base en español (FilmAffinity + \texttt {TextVectorization}, $5$ épocas).}}{10}{figure.5}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Matriz de confusión del modelo base en español sobre las $960$ reseñas de prueba.}}{10}{figure.6}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Comparativa global de exactitud, F1-Score Macro y tiempo de entrenamiento entre modelos base, Experimento 3 y variantes con \texttt {\# MEJORA INCLUIDA}.}}{13}{figure.7}%
+\contentsline {figure}{\numberline {8}{\ignorespaces Curvas de entrenamiento de \texttt {IMDb Mejora Incluida} (\texttt {EarlyStopping} restaura Época 1 con \texttt {val\_loss = 0.2947}).}}{14}{figure.8}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Curvas de entrenamiento de \texttt {Español Mejora Incluida} (\texttt {SpatialDropout1D(0.25) + Conv1D(k=3) + BiLSTM(48) + EarlyStopping} restaurando Época 3 con \texttt {val\_loss = 0.4391}; el rótulo superior del cuaderno corresponde a la plantilla compartida).}}{14}{figure.9}%

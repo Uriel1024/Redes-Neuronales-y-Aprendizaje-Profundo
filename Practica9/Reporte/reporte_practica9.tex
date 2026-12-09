@@ -1,0 +1,504 @@
+% !TeX spellcheck = es_MX
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{babel}
+\babelprovide[import, main]{spanish}
+\AtBeginDocument{
+	\renewcommand{\contentsname}{Índice de contenido}
+	\renewcommand{\listfigurename}{Índice de figuras}
+	\renewcommand{\figurename}{Figura}
+	\renewcommand{\tablename}{Tabla}
+}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{flafter}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titleps}
+\usepackage[hidelinks,plainpages=false,pdfpagelabels]{hyperref}
+
+\newcommand{\hrules}{\rule{\linewidth}{0.5mm}}
+
+% Equivalentes nativos a booktabs
+\newcommand{\toprule}{\noalign{\hrule height 0.9pt}\noalign{\vskip 2pt}}
+\newcommand{\midrule}{\noalign{\vskip 2pt}\noalign{\hrule height 0.5pt}\noalign{\vskip 2pt}}
+\newcommand{\bottomrule}{\noalign{\vskip 2pt}\noalign{\hrule height 0.9pt}}
+\renewcommand{\arraystretch}{1.18}
+
+% Entornos fijos equivalentes a [H] sin requerir float.sty
+\makeatletter
+\newenvironment{figuraFija}{%
+	\par\vspace{0.4\baselineskip}\noindent\begin{minipage}{\linewidth}\centering\def\@captype{figure}%
+}{%
+	\end{minipage}\par\vspace{0.4\baselineskip}%
+}
+\newenvironment{tablaFija}{%
+	\par\vspace{0.4\baselineskip}\noindent\begin{minipage}{\linewidth}\centering\def\@captype{table}%
+}{%
+	\end{minipage}\par\vspace{0.4\baselineskip}%
+}
+\makeatother
+
+% Configuración de encabezados y pies de página con titleps
+\newpagestyle{reportstyle}{
+	\sethead{\small\textit{Práctica 09: Red Recurrente Profunda (CRNN y CTC)}}{}{\small\textit{ESCOM -- IPN}}
+	\setheadrule{0.4pt}
+	\setfoot{}{\thepage}{}
+}
+\pagestyle{reportstyle}
+
+% Configuración de estilo para listados de código Python
+\definecolor{codebg}{rgb}{0.97,0.97,0.98}
+\definecolor{codeframe}{rgb}{0.82,0.84,0.88}
+\definecolor{codekw}{rgb}{0.0,0.28,0.67}
+\definecolor{codecomment}{rgb}{0.25,0.48,0.25}
+\definecolor{codestr}{rgb}{0.65,0.16,0.16}
+
+\lstdefinestyle{pythonstyle}{
+	language=Python,
+	backgroundcolor=\color{codebg},
+	frame=single,
+	rulecolor=\color{codeframe},
+	basicstyle=\ttfamily\footnotesize,
+	keywordstyle=\color{codekw}\bfseries,
+	commentstyle=\color{codecomment}\itshape,
+	stringstyle=\color{codestr},
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	numbersep=8pt,
+	breaklines=true,
+	showstringspaces=false,
+	tabsize=4,
+	captionpos=b,
+	inputencoding=utf8,
+	extendedchars=true,
+	literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	         {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	         {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+	         {¿}{{?`}}1 {¡}{{!`}}1 {—}{{---}}1
+}
+\lstset{style=pythonstyle}
+
+\begin{document}
+
+	\hypersetup{pageanchor=false}
+	\begin{titlepage}
+		\centering
+
+		\begin{minipage}{0.2\textwidth}
+			\begin{flushleft}
+				\includegraphics[width=\textwidth]{logo_ipn.png}
+			\end{flushleft}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.5\textwidth}
+			\centering
+			{\scshape\Large Instituto Politécnico Nacional} \\[0.3cm]
+			{\scshape\large Escuela Superior de Cómputo}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.2\textwidth}
+			\begin{flushright}
+				\includegraphics[width=\textwidth]{logo_escom.png}
+			\end{flushright}
+		\end{minipage}
+
+		\vspace{1.5cm}
+
+		{\large\textbf{Ingeniería en Inteligencia Artificial}} \\[1.5cm]
+
+		{\Large\textbf{Redes Neuronales y Aprendizaje Profundo}} \\[2cm]
+
+		\hrules
+		\vspace{0.4cm}
+		{\huge\bfseries Práctica 09: Red Recurrente Profunda \\[0.18cm] (CRNN y Pérdida CTC)} \\[0.4cm]
+		\hrules
+		\vspace{2.5cm}
+
+		% --- INFORMACIÓN PERSONAL ---
+		\begin{minipage}{0.8\textwidth}
+			\begin{flushleft} \large
+				\textbf{Profesor:} \\
+				Saúl de la O Torres \\[1cm]
+
+				\textbf{Alumno:} \\
+				Velázquez Arrieta Eduardo Uriel
+			\end{flushleft}
+		\end{minipage}
+
+		\vfill
+
+		{\large Fecha de entrega: Diciembre 2026}
+
+	\end{titlepage}
+	\hypersetup{pageanchor=true}
+	\pagenumbering{roman}
+
+	\newpage
+	\tableofcontents % Índice de contenido
+	\vspace{1cm}
+	\listoffigures    % Índice de imágenes
+	\newpage
+	\pagenumbering{arabic}
+
+	\section{Introducción y Marco Teórico}
+
+	El reconocimiento óptico de caracteres (OCR) sobre secuencias completas sin segmentación previa requiere unir dos capacidades complementarias: la extracción invariante de rasgos espaciales en imágenes bidimensionales y el modelado secuencial de dependencias contextuales a lo largo del eje horizontal de lectura. La arquitectura híbrida \textbf{CRNN (\textit{Convolutional Recurrent Neural Network})} resuelve este problema integrando un extractor convolucional (\textit{CNN}), una etapa de transición espacial a temporal (\textit{Map-to-Sequence}) y un bloque recurrente bidireccional (\textit{BiLSTM}).
+
+	El objetivo de esta práctica consiste en comprender, implementar mediante Programación Orientada a Objetos (POO) y evaluar cuantitativamente cómo una CRNN transforma imágenes compuestas de dígitos manuscritos reales (MNIST) en secuencias temporales de probabilidades, abarcando:
+	\begin{enumerate}
+		\item El modelo base para secuencias de longitud fija de $3$ dígitos ($28 \times 84$ píxeles) y su escalabilidad directa a $4$ dígitos ($28 \times 112$ píxeles).
+		\item El diagnóstico del entrenamiento mediante curvas de aprendizaje (\textit{loss} y \textit{accuracy}) y la matriz de confusión global por dígito.
+		\item La versión avanzada con pérdida \textbf{CTC (\textit{Connectionist Temporal Classification})} para reconocer secuencias de longitud variable ($2$, $3$ o $4$ dígitos) sin alineación temporal rígida.
+		\item La validación experimental de los cinco puntos del cuestionario técnico, incluyendo la ablación sin \texttt{Permute}, el análisis de trazas temporales con token \textit{blank} en dígitos repetidos y la implementación completa del reto de \textbf{matrículas vehiculares} alfanuméricas (\texttt{A--Z} y \texttt{0--9}, hasta $7$ caracteres).
+	\end{enumerate}
+
+	\subsection{Extracción Visual y Transición Espacial a Temporal}
+
+	Dada una imagen normalizada de entrada $X \in [0, 1]^{H \times W \times 1}$ con alto fijo $H = 28$ y ancho $W = 28 L$ (para $L$ caracteres de ancho unitario $28$), dos bloques sucesivos de convolución $3 \times 3$ (\texttt{padding="same"}, activación ReLU) seguidos de \texttt{MaxPooling2D((2, 2))} reducen ambas dimensiones espaciales por un factor de $4$ y elevan la profundidad a $64$ filtros:
+	\begin{equation}
+		(B,\; 28,\; W,\; 1) \xrightarrow{\text{Conv\_1 + Pool\_1}} (B,\; 14,\; W/2,\; 32) \xrightarrow{\text{Conv\_2 + Pool\_2}} (B,\; 7,\; W/4,\; 64).
+	\end{equation}
+	Dado que en TensorFlow los ejes del tensor 4D corresponden a $(\text{Batch}, \text{Alto}, \text{Ancho}, \text{Canales})$, mientras que una capa recurrente espera $(\text{Batch}, \text{Pasos\_Tiempo}, \text{Características})$, se aplica \texttt{Permute((2, 1, 3))} para intercambiar alto y ancho y, posteriormente, \texttt{Reshape((W/4, 7 * 64))}:
+	\begin{equation}
+		(B,\; 7,\; W/4,\; 64) \xrightarrow{\texttt{Permute((2, 1, 3))}} (B,\; W/4,\; 7,\; 64) \xrightarrow{\texttt{Reshape}} (B,\; T = W/4,\; 448).
+	\end{equation}
+	De este modo, cada paso temporal $t \in \{1, \dots, T\}$ recibe el vector columna completo de $7 \times 64 = 448$ activaciones visuales ordenado estrictamente de izquierda a derecha. En el modelo base de longitud fija $L$, dos capas \texttt{Bidirectional(LSTM(64))} procesan los $T = 7L$ pasos y una capa \texttt{AveragePooling1D(pool\_size=7)} agrupa cada bloque de $7$ pasos en las $L$ posiciones exactas que clasifica \texttt{TimeDistributed(Dense(10, activation="softmax"))}.
+
+	\subsection{Procesamiento Secuencial Bidireccional (BiLSTM)}
+
+	Una capa \texttt{Bidirectional(LSTM(64, return\_sequences=True))} mantiene dos estados ocultos independientes por cada instante $t$: un estado hacia adelante $\overrightarrow{h}_t \in \mathbb{R}^{64}$ que resume los trazos observados a la izquierda ($1 \dots t$), y un estado hacia atrás $\overleftarrow{h}_t \in \mathbb{R}^{64}$ que incorpora el contexto de los trazos a la derecha ($t \dots T$). La salida concatenada
+	\begin{equation}
+		h_t = \left[\overrightarrow{h}_t \;;\; \overleftarrow{h}_t\right] \in \mathbb{R}^{128}
+	\end{equation}
+	proporciona contexto completo anterior y posterior sobre cada región vertical, reduciendo ambigüedades en fronteras entre dígitos vecinos.
+
+	\subsection{Pérdida CTC y Decodificación Voraz}
+
+	En escenarios reales de OCR no se conoce cuántos caracteres contiene la imagen ni en qué columna exacta termina cada uno. La pérdida \textbf{CTC} elimina el \texttt{AveragePooling1D} y trabaja directamente sobre los $T = W/4$ pasos de tiempo ampliando el alfabeto $\mathcal{A}$ con un símbolo vacío especial denominado \textit{blank} ($-$): $\mathcal{A}' = \mathcal{A} \cup \{-\}$.
+
+	Sea $\pi = (\pi_1, \dots, \pi_T) \in (\mathcal{A}')^T$ una trayectoria de emisiones por paso de tiempo. El operador de colapso $\mathcal{B}(\pi)$ primero fusiona símbolos repetidos consecutivos y después elimina todos los tokens \textit{blank}, por ejemplo:
+	\begin{equation}
+		\mathcal{B}([\texttt{7, 7, -, -, 7, -, -, -}]) = [\texttt{7, -, 7, -}] \mapsto \texttt{"77"}.
+	\end{equation}
+	Durante el entrenamiento se minimiza la log-verosimilitud negativa marginalizada sobre todas las alineaciones válidas $\pi \in \mathcal{B}^{-1}(Y)$ mediante programación dinámica (\texttt{ctc\_batch\_cost}):
+	\begin{equation}
+		\mathcal{L}_{\text{CTC}}(X, Y) = -\ln \sum_{\pi \in \mathcal{B}^{-1}(Y)} \prod_{t=1}^{T} P(\pi_t \mid X).
+	\end{equation}
+	En inferencia se obtiene la mejor ruta por paso temporal ($\hat{\pi}_t = \arg\max_k P(k \mid X, t)$) y se aplica $\mathcal{B}(\hat{\pi})$ mediante \texttt{tf.keras.backend.ctc\_decode(..., greedy=True)}.
+
+	\section{Desarrollo}
+
+	\subsection{Diseño Orientado a Objetos de la Implementación}
+
+	Atendiendo al requisito explícito de encapsular toda la programación en clases adecuadamente nombradas, el cuaderno \texttt{Practica9\_Red\_Recurrente\_Profunda.ipynb} estructura el sistema completo en siete clases:
+	\begin{itemize}
+		\item \texttt{GeneradorSecuenciasMNIST}: descarga y normaliza MNIST en $[0, 1]$ y construye secuencias de longitud fija, secuencias de longitud variable con relleno \texttt{-1} para CTC y secuencias personalizadas de prueba.
+		\item \texttt{CTCLayer}: capa personalizada de Keras que calcula \texttt{ctc\_batch\_cost} y registra la pérdida en el grafo durante el entrenamiento. En su implementación se corrigió la indexación de dimensiones de tensores omitida en el listado guía (\texttt{tf.shape(y\_true)[0]} y \texttt{tf.shape(y\_pred)[1]}), así como la llamada a \texttt{ctc\_decode} (\texttt{decodificado[0][:, :MAX\_LEN]}).
+		\item \texttt{CRNNBase}: implementa la arquitectura base de longitud fija (\texttt{longitud\_seq} configurable para $3$ o $4$ dígitos) e incorpora la bandera \texttt{usar\_permute} para la ablación de la Pregunta 1.
+		\item \texttt{CRNNCTC}: implementa la arquitectura dual (\texttt{modelo\_entrenamiento} y \texttt{modelo\_inferencia}) con pérdida CTC, decodificación voraz, cálculo de precisión por carácter/secuencia e inspección de trazas paso a paso.
+		\item \texttt{GeneradorMatriculasSinteticas} y \texttt{CRNNMatriculasCTC}: implementan el reto práctico de la Pregunta 5 para matrículas alfanuméricas (\texttt{A--Z}, \texttt{0--9}, \texttt{MAX\_LEN=7}, ancho $196$, $49$ pasos temporales y \texttt{Dense(37)}).
+		\item \texttt{EvaluadorCRNN}: encapsula la generación de curvas de aprendizaje, matriz de confusión, análisis de pares confundidos, comparativas de ablación, trazas CTC y rejillas de predicciones.
+	\end{itemize}
+
+	\begin{lstlisting}[caption={Implementación corregida de \texttt{CTCLayer} y definición base en \texttt{CRNNBase} dentro de \texttt{Practica9\_Red\_Recurrente\_Profunda.ipynb}.}]
+class CTCLayer(layers.Layer):
+    def __init__(self, name=None):
+        super().__init__(name=name)
+        self.loss_fn = tf.keras.backend.ctc_batch_cost
+
+    def call(self, y_true, y_pred, label_length):
+        batch_len = tf.cast(tf.shape(y_true)[0], dtype="int64")
+        input_length = tf.cast(tf.shape(y_pred)[1], dtype="int64")
+        input_length = input_length * tf.ones(shape=(batch_len, 1), dtype="int64")
+        label_length = tf.cast(label_length, dtype="int64")
+        loss = self.loss_fn(y_true, y_pred, input_length, label_length)
+        self.add_loss(loss)
+        return y_pred
+
+class CRNNBase:
+    def _construir_modelo(self):
+        inputs = layers.Input(shape=(28, self.ancho_img, 1), name="Imagen_Entrada")
+        x = layers.Conv2D(32, (3, 3), activation="relu", padding="same", name="Conv_1")(inputs)
+        x = layers.MaxPooling2D((2, 2), name="Pool_1")(x)
+        x = layers.Conv2D(64, (3, 3), activation="relu", padding="same", name="Conv_2")(x)
+        x = layers.MaxPooling2D((2, 2), name="Pool_2")(x)
+        if self.usar_permute:
+            x = layers.Permute((2, 1, 3), name="Permute_Ancho_Tiempo")(x)
+        x = layers.Reshape((self.pasos_tiempo, 7 * 64), name="Map_to_Sequence")(x)
+        x = layers.Bidirectional(layers.LSTM(64, return_sequences=True), name="BiLSTM_1")(x)
+        x = layers.Bidirectional(layers.LSTM(64, return_sequences=True), name="BiLSTM_2")(x)
+        x = layers.AveragePooling1D(pool_size=7, name=f"Alineacion_{self.longitud_seq}_Digitos")(x)
+        outputs = layers.TimeDistributed(
+            layers.Dense(self.num_clases, activation="softmax"), name="Salida_Secuencia"
+        )(x)
+        model = models.Model(inputs, outputs, name=self.nombre_modelo)
+        model.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+        return model
+	\end{lstlisting}
+
+	\subsection{Primera Parte y Parte 2.1: CRNN Base de 3 Dígitos}
+
+	Se generaron $12{,}000$ muestras de entrenamiento con forma \texttt{(12000, 28, 84, 1)} y etiquetas \texttt{(12000, 3)}, junto con $2{,}000$ secuencias de validación/prueba ($6{,}000$ dígitos individuales). La arquitectura \texttt{CRNN\_OCR\_Alumnos} suma \textbf{381,578 parámetros entrenables} (\texttt{1.46 MB}), distribuidos exactamente como muestra la Tabla~\ref{tab:arch_base3}.
+
+	\begin{tablaFija}
+		\centering
+		\small
+		\caption{Arquitectura y transformación de dimensiones de \texttt{CRNN\_OCR\_Alumnos} ($3$ dígitos, $28 \times 84$).}
+		\label{tab:arch_base3}
+		\begin{tabular}{@{}llcr@{}}
+			\toprule
+			\textbf{Capa (Nombre)} & \textbf{Tipo} & \textbf{Forma de salida} & \textbf{Parámetros} \\
+			\midrule
+			\texttt{Imagen\_Entrada}       & \texttt{InputLayer}       & \texttt{(None, 28, 84, 1)}  & $0$ \\
+			\texttt{Conv\_1}               & \texttt{Conv2D}           & \texttt{(None, 28, 84, 32)} & $320$ \\
+			\texttt{Pool\_1}               & \texttt{MaxPooling2D}     & \texttt{(None, 14, 42, 32)} & $0$ \\
+			\texttt{Conv\_2}               & \texttt{Conv2D}           & \texttt{(None, 14, 42, 64)} & $18{,}496$ \\
+			\texttt{Pool\_2}               & \texttt{MaxPooling2D}     & \texttt{(None, 7, 21, 64)}  & $0$ \\
+			\texttt{Permute\_Ancho\_Tiempo} & \texttt{Permute}          & \texttt{(None, 21, 7, 64)}  & $0$ \\
+			\texttt{Map\_to\_Sequence}     & \texttt{Reshape}          & \texttt{(None, 21, 448)}    & $0$ \\
+			\texttt{BiLSTM\_1}             & \texttt{Bidirectional}    & \texttt{(None, 21, 128)}    & $262{,}656$ \\
+			\texttt{BiLSTM\_2}             & \texttt{Bidirectional}    & \texttt{(None, 21, 128)}    & $98{,}816$ \\
+			\texttt{Alineacion\_3\_Digitos}& \texttt{AveragePooling1D} & \texttt{(None, 3, 128)}     & $0$ \\
+			\texttt{Salida\_Secuencia}     & \texttt{TimeDistributed}  & \texttt{(None, 3, 10)}      & $1{,}290$ \\
+			\midrule
+			\multicolumn{3}{r}{\textbf{Total de parámetros entrenables:}} & \textbf{381,578} \\
+			\bottomrule
+		\end{tabular}
+	\end{tablaFija}
+
+	El modelo se entrenó durante $6$ épocas con \texttt{batch\_size=64} y optimizador Adam (Tabla~\ref{tab:hist_base3}). La pérdida de validación descendió de forma monótona de $0.1899$ hasta $0.0494$, logrando al finalizar una \textbf{precisión por dígito de 98.38\%} y una \textbf{precisión de secuencia completa exacta de 95.25\%} sobre las $2{,}000$ secuencias de prueba.
+
+	\begin{tablaFija}
+		\centering
+		\caption{Evolución por época de \texttt{CRNN\_OCR\_Alumnos} ($3$ dígitos) durante el entrenamiento.}
+		\label{tab:hist_base3}
+		\begin{tabular}{@{}ccccc@{}}
+			\toprule
+			\textbf{Época} & \textbf{Loss (Ent.)} & \textbf{Accuracy (Ent.)} & \textbf{Val Loss} & \textbf{Val Accuracy} \\
+			\midrule
+			$1$ & $0.7452$ & $75.50\%$ & $0.1899$ & $94.47\%$ \\
+			$2$ & $0.1300$ & $96.02\%$ & $0.0908$ & $97.13\%$ \\
+			$3$ & $0.0715$ & $97.80\%$ & $0.0674$ & $97.62\%$ \\
+			$4$ & $0.0542$ & $98.34\%$ & $0.0659$ & $97.68\%$ \\
+			$5$ & $0.0392$ & $98.84\%$ & $0.0526$ & $98.05\%$ \\
+			\textbf{6} & \textbf{0.0277} & \textbf{99.24\%} & \textbf{0.0494} & \textbf{98.38\%} \\
+			\bottomrule
+		\end{tabular}
+	\end{tablaFija}
+
+	\begin{figuraFija}
+		\centering
+		\includegraphics[width=0.95\textwidth]{figuras/fig_01_base3_predicciones.png}
+		\caption{Predicciones individuales sobre $6$ muestras de prueba del modelo base \texttt{CRNN\_OCR\_Alumnos} ($3$ dígitos).}
+		\label{fig:base3_preds}
+	\end{figuraFija}
+
+	\begin{figuraFija}
+		\centering
+		\includegraphics[width=0.98\textwidth]{figuras/fig_02_base3_curvas.png}
+		\caption{Curvas de pérdida (izquierda) y precisión por dígito (derecha) del modelo base de $3$ dígitos.}
+		\label{fig:base3_curvas}
+	\end{figuraFija}
+
+	\begin{figuraFija}
+		\centering
+		\includegraphics[width=0.80\textwidth]{figuras/fig_03_base3_confusion.png}
+		\caption{Matriz de confusión global del modelo base de $3$ dígitos ($6{,}000$ dígitos evaluados en prueba).}
+		\label{fig:base3_cm}
+	\end{figuraFija}
+
+	Al inspeccionar los errores fuera de la diagonal en la matriz de confusión global (Figura~\ref{fig:base3_cm}), únicamente $97$ de los $6{,}000$ dígitos fueron clasificados incorrectamente ($1.62\%$ de error). La Tabla~\ref{tab:pares_conf} resume los cinco pares bidireccionales más confundidos.
+
+	\begin{tablaFija}
+		\centering
+		\caption{Principales pares de dígitos confundidos en la matriz global de \texttt{CRNN\_OCR\_Alumnos}.}
+		\label{tab:pares_conf}
+		\begin{tabular}{@{}cccc@{}}
+			\toprule
+			\textbf{Par $(a, b)$} & \textbf{Errores totales} & \textbf{Desglose $a \to b$} & \textbf{Desglose $b \to a$} \\
+			\midrule
+			\textbf{(3, 5)} & \textbf{9} & $3 \to 5$: $5$ & $5 \to 3$: $4$ \\
+			\textbf{(2, 7)} & \textbf{9} & $2 \to 7$: $1$ & $7 \to 2$: $8$ \\
+			$(4, 9)$ & $7$ & $4 \to 9$: $1$ & $9 \to 4$: $6$ \\
+			$(3, 8)$ & $7$ & $3 \to 8$: $0$ & $8 \to 3$: $7$ \\
+			$(0, 2)$ & $7$ & $0 \to 2$: $4$ & $2 \to 0$: $3$ \\
+			\bottomrule
+		\end{tabular}
+	\end{tablaFija}
+
+	\subsection{Actividad de Escalabilidad: CRNN Base de 4 Dígitos}
+
+	Siguiendo la actividad de la Primera Parte, se ajustó \texttt{longitud\_seq=4}, generando entradas de forma \texttt{(12000, 28, 112, 1)} y etiquetas \texttt{(12000, 4)}. Tras las dos capas \texttt{MaxPooling2D((2, 2))}, el mapa alcanza \texttt{(None, 7, 28, 64)}, por lo que \texttt{Permute((2, 1, 3))} y \texttt{Reshape((28, 448))} producen $28$ pasos temporales que \texttt{AveragePooling1D(pool\_size=7)} agrupa en $28 / 7 = 4$ posiciones exactas.
+
+	Un hallazgo arquitectónico relevante es que el modelo escalado a $4$ dígitos (\texttt{CRNN\_\allowbreak OCR\_\allowbreak 4Digitos\_\allowbreak Permute}) conserva exactamente los mismos \textbf{381,578 parámetros}, pues los pesos de las convoluciones, celdas LSTM y la proyección \texttt{TimeDistributed} se comparten a lo largo del eje temporal independientemente del ancho de entrada. En $6$ épocas alcanzó \textbf{98.59\%} de precisión por dígito (\texttt{val\_loss = 0.0452}) y \textbf{94.45\%} de secuencia exacta sobre $2{,}000$ muestras de $4$ dígitos (Figura~\ref{fig:base4_preds} y Tabla~\ref{tab:resumen_modelos}).
+
+	\begin{figuraFija}
+		\centering
+		\includegraphics[width=0.95\textwidth]{figuras/fig_04_base4_predicciones.png}
+		\caption{Predicciones en prueba del modelo base escalado a $4$ dígitos ($28 \times 112$ píxeles, \texttt{Reshape((28, 448))}).}
+		\label{fig:base4_preds}
+	\end{figuraFija}
+
+	\subsection{Parte 2.2: CRNN con Pérdida CTC (Longitud Variable 2--4 Dígitos)}
+
+	Se construyó el conjunto de datos de longitud variable sobre imágenes de ancho fijo $28 \times 4 = 112$ píxeles ($12{,}000$ entrenamiento y $1{,}500$ prueba), con longitudes aleatorias en $\{2, 3, 4\}$ pegadas a la izquierda y relleno de ceros a la derecha (etiquetas cortas completadas con $-1$). Se eliminó \texttt{AveragePooling1D} para preservar los $28$ pasos de tiempo y se empleó \texttt{Dense(11, activation="softmax")} ($10$ dígitos + $1$ token \textit{blank} en índice $10$) conectada a \texttt{CTCLayer}. El modelo de inferencia cuenta con \textbf{381,707 parámetros}.
+
+	Durante las $10$ épocas de entrenamiento (Figura~\ref{fig:ctc_curva}), la pérdida CTC descendió de $599.95$ a $10.25$ en entrenamiento y de $471.30$ a \textbf{7.23} en validación. Al evaluar mediante decodificación voraz (\texttt{ctc\_decode(..., greedy=True)}) sobre las $1{,}500$ muestras de prueba se obtuvo:
+	\begin{itemize}
+		\item \textbf{Precisión por dígito (carácter): 98.95\%}.
+		\item \textbf{Precisión global de secuencia exacta: 96.93\%} ($1{,}454 / 1{,}500$ números completos leídos sin ningún error), superando el umbral de $>95\%$ establecido por la rúbrica.
+		\item \textbf{Desglose por longitud:} \textbf{98.65\%} exactas en secuencias de $2$ dígitos ($518$ muestras), \textbf{96.15\%} en $3$ dígitos ($494$ muestras) y \textbf{95.90\%} en $4$ dígitos ($488$ muestras).
+	\end{itemize}
+
+	\begin{figuraFija}
+		\centering
+		\includegraphics[width=0.76\textwidth]{figuras/fig_05_ctc_curva.png}
+		\caption{Evolución de la pérdida CTC en entrenamiento y validación para secuencias de longitud variable ($2$--$4$ dígitos).}
+		\label{fig:ctc_curva}
+	\end{figuraFija}
+
+	\begin{figuraFija}
+		\centering
+		\includegraphics[width=0.95\textwidth]{figuras/fig_06_ctc_predicciones.png}
+		\caption{Predicciones en prueba de \texttt{CRNN\_CTC} sobre secuencias de $2$, $3$ y $4$ dígitos sin segmentación previa.}
+		\label{fig:ctc_preds}
+	\end{figuraFija}
+
+	\subsection{Experimentos Complementarios del Cuestionario Técnico}
+
+	\subsubsection{Experimento A (Pregunta 1): Ablación sin \texttt{Permute((2, 1, 3))}}
+
+	Para verificar empíricamente lo solicitado en la Pregunta 1, se entrenó \texttt{CRNN\_\allowbreak OCR\_\allowbreak 3Digitos\_\allowbreak SinPermute} aplicando \texttt{Reshape((21, 448))} directamente sobre el mapa \texttt{(Batch, 7, 21, 64)} durante $6$ épocas. Al romperse el orden espacial izquierda$\to$derecha, la precisión de validación en la época 1 cayó a $47.28\%$ (frente a $94.47\%$ con \texttt{Permute}) y al final de las $6$ épocas solo alcanzó \textbf{84.17\%} por dígito (\texttt{val\_loss = 0.4656}) y \textbf{60.45\%} de secuencia exacta, una pérdida de $34.80$ puntos porcentuales en lectura completa (Figura~\ref{fig:ablation_permute}).
+
+	\begin{figuraFija}
+		\centering
+		\includegraphics[width=0.98\textwidth]{figuras/fig_07_ablation_permute.png}
+		\caption{Experimento A: Comparativa de precisión de validación por época (izquierda) y desempeño final en prueba con y sin \texttt{Permute((2, 1, 3))} (derecha).}
+		\label{fig:ablation_permute}
+	\end{figuraFija}
+
+	\subsubsection{Experimento B (Pregunta 3): Traza temporal CTC con dígitos repetidos}
+
+	Se evaluó \texttt{CRNN\_CTC} sobre cuatro secuencias reales de MNIST con dígitos repetidos consecutivos, registrando la etiqueta más probable (\texttt{argmax}) en cada uno de los $28$ pasos temporales antes de ejecutar \texttt{ctc\_decode}:
+	\begin{itemize}
+		\item \texttt{"77"} $\to$ emisión cruda \texttt{[77-----7--------------------]} $\to$ decodificación CTC: \textbf{\texttt{"77"}}.
+		\item \texttt{"11"} $\to$ emisión cruda \texttt{[--1------1------------------]} $\to$ decodificación CTC: \textbf{\texttt{"11"}}.
+		\item \texttt{"007"} $\to$ emisión cruda \texttt{[-0-----00------7------------]} $\to$ decodificación CTC: \textbf{\texttt{"007"}}.
+		\item \texttt{"777"} $\to$ emisión cruda \texttt{[-7------9------7------------]} $\to$ decodificación CTC: \textbf{\texttt{"797"}} (el dígito central presentaba un trazo curvo atípico similar a \texttt{9}, pero incluso allí la red insertó bloques de $6$ tokens \textit{blank} entre cada carácter).
+	\end{itemize}
+	La Figura~\ref{fig:traza_rep} muestra claramente los picos de probabilidad de cada dígito alternando con mesetas del token \textit{blank} ($p \approx 1.0$) que evitan fusionar repeticiones consecutivas.
+
+	\begin{figuraFija}
+		\centering
+		\includegraphics[width=0.98\textwidth]{figuras/fig_08_ctc_repetidos_traza.png}
+		\caption{Experimento B: Emisión temporal frame a frame ($28$ pasos) de \texttt{CRNN\_CTC} sobre dígitos repetidos mostrando la inserción automática del token \textit{blank} (\texttt{-}).}
+		\label{fig:traza_rep}
+	\end{figuraFija}
+
+	\subsubsection{Experimento C (Pregunta 5): Reto Práctico de Matrículas de Autos}
+
+	Se programó la clase \texttt{CRNNMatriculasCTC} junto con \texttt{GeneradorMatriculasSinteticas} ($8{,}000$ secuencias de entrenamiento y $1{,}000$ de prueba de $5$ a $7$ caracteres combinando dígitos \texttt{0--9} de MNIST y letras \texttt{A--Z}), aplicando los tres cambios exactos sobre la arquitectura CTC: \texttt{MAX\_LEN = 7}, ancho de entrada $28 \times 7 = 196$ píxeles con \texttt{Reshape((49, 448))} ($196/4 = 49$ pasos temporales) y salida \texttt{Dense(37, activation="softmax")} ($26$ letras + $10$ dígitos + $1$ token \textit{blank}, totalizando \textbf{385,061 parámetros}).
+
+	\begin{lstlisting}[caption={Implementación del reto de la Pregunta 5 en \texttt{CRNNMatriculasCTC}.}]
+class CRNNMatriculasCTC(CRNNCTC):
+    """
+    Adaptación para matrículas (A-Z + 0-9, hasta 7 caracteres):
+    - MAX_LEN = 7 -> ANCHO_IMG = 196 px -> Reshape((49, 7 * 64)).
+    - 36 caracteres válidos + 1 token blank -> Dense(37, activation='softmax').
+    """
+    def __init__(self, learning_rate=1.5e-3):
+        super().__init__(
+            max_len=7,
+            num_clases=36,
+            dropout_lstm=0.2,
+            learning_rate=learning_rate,
+            nombre="CRNN_Matriculas_CTC",
+        )
+	\end{lstlisting}
+
+	Tras $12$ épocas (\texttt{loss: 1746.10 $\to$ 27.92}, \texttt{val\_loss: 1476.32 $\to$ 17.75}, Figura~\ref{fig:mat_curva}), el modelo alcanzó \textbf{98.72\%} de precisión por carácter y \textbf{93.60\%} de matrícula completa exacta sobre las $1{,}000$ placas de prueba. En la evaluación demostrativa (Figura~\ref{fig:mat_preds}), acertó íntegramente \texttt{IPN2026}, \texttt{ESCOM09}, \texttt{CDMX94}, \texttt{ABC1234} e \texttt{IA55Z}, cometiendo un único error de carácter en \texttt{MX77A9B $\to$ MX77A3B}.
+
+	\begin{figuraFija}
+		\centering
+		\includegraphics[width=0.76\textwidth]{figuras/fig_09_matriculas_curva.png}
+		\caption{Curva de pérdida CTC de \texttt{CRNNMatriculasCTC} ($37$ clases, \texttt{MAX\_LEN=7}, $49$ pasos temporales).}
+		\label{fig:mat_curva}
+	\end{figuraFija}
+
+	\begin{figuraFija}
+		\centering
+		\includegraphics[width=0.95\textwidth]{figuras/fig_10_matriculas_predicciones.png}
+		\caption{Experimento C: Predicciones de \texttt{CRNNMatriculasCTC} sobre placas alfanuméricas de $5$, $6$ y $7$ caracteres.}
+		\label{fig:mat_preds}
+	\end{figuraFija}
+
+	\begin{tablaFija}
+		\centering
+		\footnotesize
+		\setlength{\tabcolsep}{4pt}
+		\caption{Resumen comparativo de todos los modelos CRNN entrenados y evaluados en la práctica.}
+		\label{tab:resumen_modelos}
+		\begin{tabular}{@{}lcccc@{}}
+			\toprule
+			\textbf{Modelo / Experimento} & \textbf{Entrada} & \textbf{Parám.} & \textbf{\shortstack{Precisión\\carácter}} & \textbf{\shortstack{Precisión\\sec. exacta}} \\
+			\midrule
+			\texttt{CRNNBase} ($3$ dígitos, con \texttt{Permute}) & $28 \times 84$  & $381{,}578$ & \textbf{98.38\%} & \textbf{95.25\%} \\
+			\texttt{CRNNBase} ($3$ dígitos, sin \texttt{Permute}) & $28 \times 84$  & $381{,}578$ & $84.17\%$        & $60.45\%$ \\
+			\texttt{CRNNBase} ($4$ dígitos, con \texttt{Permute}) & $28 \times 112$ & $381{,}578$ & \textbf{98.59\%} & $94.45\%$ \\
+			\texttt{CRNNCTC} ($2$--$4$ dígitos, $11$ clases)      & $28 \times 112$ & $381{,}707$ & \textbf{98.95\%} & \textbf{96.93\%} \\
+			\texttt{CRNNMatriculasCTC} ($5$--$7$ car., $37$ clases) & $28 \times 196$ & $385{,}061$ & \textbf{98.72\%} & $93.60\%$ \\
+			\bottomrule
+		\end{tabular}
+	\end{tablaFija}
+
+	\section{Cuestionario de Comprensión Técnica}
+
+	\begin{enumerate}
+		\item \textbf{Sobre la transición espacial a temporal (\texttt{Permute} vs. \texttt{Reshape} directo):} \\
+		Después de dos capas \texttt{MaxPooling2D((2, 2))} sobre imágenes de $28 \times 84$, el tensor resultante posee la forma \texttt{(Batch, Alto=7, Ancho=21, Canales=64)}. En TensorFlow el eje $1$ corresponde al alto y el eje $2$ al ancho; por ello se aplica \texttt{Permute((2, 1, 3))} para colocar el ancho ($21$) como dimensión temporal principal (lectura de izquierda a derecha) antes de \texttt{Reshape((21, 448))}, logrando que cada paso temporal contenga una columna vertical completa ($7 \times 64 = 448$ rasgos).
+
+		Al ejecutar el código realizando \texttt{Reshape((21, 448))} directamente sin permutar (Experimento A, Figura~\ref{fig:ablation_permute}), el aplanamiento fila-primero mezcla segmentos horizontales de los tres dígitos en cada paso temporal y destruye el orden de lectura. Empíricamente, la precisión por dígito cayó de \textbf{98.38\%} a \textbf{84.17\%} y la precisión de secuencia exacta se desplomó de \textbf{95.25\%} a \textbf{60.45\%}.
+
+		\item \textbf{Sobre la bidireccionalidad (\texttt{Bidirectional(LSTM(64))}):} \\
+		Ejecuta dos capas LSTM en sentidos opuestos sobre la misma secuencia temporal: la rama \textit{Forward} procesa de izquierda a derecha (recordando los trazos previos), mientras que la rama \textit{Backward} procesa de derecha a izquierda (anticipando los trazos posteriores). Al concatenar ambas direcciones ($64 + 64 = 128$ salidas por paso), la red obtiene contexto completo pasado y futuro alrededor de cada carácter, evitando confusiones por trazos partidos en las fronteras entre dígitos contiguos y mejorando la delimitación de tokens \textit{blank}.
+
+		\item \textbf{Sobre la pérdida CTC (\textit{Connectionist Temporal Classification}):} \\
+		Aunque se clasifican $10$ dígitos ($0$--$9$), la capa final posee \textbf{11 salidas} porque añade el token especial \textbf{\textit{blank} (\texttt{-})} (índice $10$). Este token representa espacios vacíos/fondo negro y actúa como separador explícito entre caracteres repetidos consecutivos. Si no existiera, un único \texttt{7} ancho emitido en varios pasos (\texttt{[7, 7, 7]}) no podría distinguirse de un \texttt{77}. Como se observó en el Experimento B (Figura~\ref{fig:traza_rep}), la red aprende a insertar bloques de tokens \textit{blank} entre repeticiones reales:
+		\begin{align}
+			\texttt{"77"} &:\; [\texttt{77-----7--------------------}] \xrightarrow{\text{ctc\_decode}} \texttt{"77"}, \\
+			\texttt{"11"} &:\; [\texttt{--1------1------------------}] \xrightarrow{\text{ctc\_decode}} \texttt{"11"},
+		\end{align}
+		y en \texttt{"007"}: \texttt{[-0-----00------7------------]} $\to$ \texttt{"007"}. El decodificador primero colapsa repeticiones consecutivas manteniendo los \texttt{-} y después elimina todos los \texttt{-}, preservando intactas las cifras repetidas.
+
+		\item \textbf{Sobre la matriz de confusión y curvas de aprendizaje:} \\
+		Las curvas de la Figura~\ref{fig:base3_curvas} confirman una convergencia limpia sin sobreajuste ni subajuste: la pérdida de validación disminuye monótonamente hasta $0.0494$ en la época 6 y la precisión de validación alcanza \textbf{98.38\%} (brecha de apenas $0.86$ puntos porcentuales frente al $99.24\%$ de entrenamiento). En la matriz de confusión global (Figura~\ref{fig:base3_cm}, $6{,}000$ dígitos), los \textbf{dos pares más confundidos} fueron:
+		\begin{itemize}
+			\item \textbf{Par \texttt{(3, 5)} (9 errores totales:} $3 \to 5$ en $5$ casos y $5 \to 3$ en $4$ casos): ambos dígitos comparten el arco inferior semicircular abierto hacia la izquierda y la barra superior horizontal; en trazos manuscritos inclinados o ligeramente cerrados, tras el submuestreo espacial a $7 \times 21$ sus contornos resultan muy similares.
+			\item \textbf{Par \texttt{(2, 7)} (9 errores totales:} $7 \to 2$ en $8$ casos ---el mayor error dirigido individual--- y $2 \to 7$ en $1$ caso): ocurre visualmente cuando un \texttt{7} manuscrito presenta un trazo diagonal curvado en la base o barra horizontal que la CNN asocia con la base del \texttt{2}, o cuando un \texttt{2} tiene un bucle superior muy cerrado.
+		\end{itemize}
+		\noindent\textit{(Como pares secundarios con $7$ errores totales cada uno aparecen \texttt{(4, 9)}, \texttt{(3, 8)} y \texttt{(0, 2)}).}
+
+		\item \textbf{Sobre escalabilidad (Reto práctico de matrículas de autos):} \\
+		Para adaptar la arquitectura CRNN + CTC a matrículas con letras \texttt{A--Z} y números \texttt{0--9} de hasta $7$ caracteres, se requieren exactamente tres cambios:
+		\begin{enumerate}
+			\item \textbf{Aumentar el ancho de entrada y actualizar el \texttt{Reshape}:} pasar de \texttt{ANCHO\_IMG = 112} a \texttt{ANCHO\_IMG = 28 * 7 = 196} píxeles (\texttt{Input(shape=(28, 196, 1))}) y ajustar el \texttt{Reshape} al nuevo ancho dividido entre $4$, es decir, \texttt{Reshape((49, 7 * 64))} ($49$ pasos de tiempo).
+			\item \textbf{Cambiar \texttt{MAX\_LEN = 7}:} en las etiquetas de entrada, en el generador con relleno \texttt{-1} y en el recorte de salida de \texttt{ctc\_decode}.
+			\item \textbf{Cambiar la capa final de \texttt{Dense(11)} a \texttt{Dense(37)}:} $26$ letras (\texttt{A--Z}) + $10$ dígitos (\texttt{0--9}) + $1$ token \textit{blank} = $37$ salidas \texttt{softmax}.
+		\end{enumerate}
+		El código programado y entregado en la clase \texttt{CRNNMatriculasCTC} (Sección 7.3 del cuaderno) validó estos cambios alcanzando \textbf{98.72\%} de precisión por carácter y \textbf{93.60\%} de placa completa exacta sobre $1{,}000$ matrículas de prueba.
+	\end{enumerate}
+
+	\section{Conclusiones}
+
+	Mediante el diseño modular orientado a objetos en Python/TensorFlow (\texttt{Generador\allowbreak Secuencias\allowbreak MNIST}, \texttt{CTCLayer}, \texttt{CRNNBase}, \texttt{CRNNCTC}, \texttt{Generador\allowbreak Matriculas\allowbreak Sinteticas}, \texttt{CRNN\allowbreak Matriculas\allowbreak CTC} y \texttt{EvaluadorCRNN}), se comprobó cómo una arquitectura híbrida CRNN conecta eficazmente la extracción visual espacial con el procesamiento secuencial bidireccional para leer secuencias numéricas y alfanuméricas sin segmentación previa.
+
+	En primer lugar, la transición espacial a temporal mediante \texttt{Permute((2, 1, 3))} y \texttt{Reshape} es indispensable para preservar el orden de lectura de izquierda a derecha: mientras que el modelo base de $3$ dígitos alcanzó \textbf{98.38\%} de precisión por dígito (\textbf{95.25\%} por secuencia exacta), suprimir \texttt{Permute} degradó el desempeño a \textbf{84.17\%} por dígito y \textbf{60.45\%} por secuencia. En segundo lugar, el escalado de $3$ a $4$ dígitos mantuvo idéntica cantidad de parámetros ($381{,}578$) con \textbf{98.59\%} por dígito (\textbf{94.45\%} de secuencia exacta).
+
+	Finalmente, sustituir el agrupamiento temporal rígido por la pérdida \textbf{CTC} permitió leer secuencias de longitud variable ($2$, $3$ o $4$ dígitos) con \textbf{98.95\%} de precisión por carácter y \textbf{96.93\%} de secuencia exacta en prueba (superando el $95\%$ requerido por la rúbrica), demostrando mediante trazas temporales cómo el token \textit{blank} resuelve la separación de dígitos repetidos como \texttt{77} y \texttt{11}, y confirmando en \texttt{CRNNMatriculasCTC} (\texttt{MAX\_LEN=7}, \texttt{Dense(37)}) la escalabilidad directa hacia matrículas vehiculares alfanuméricas (\textbf{98.72\%} por carácter y \textbf{93.60\%} por matrícula completa).
+
+\end{document}

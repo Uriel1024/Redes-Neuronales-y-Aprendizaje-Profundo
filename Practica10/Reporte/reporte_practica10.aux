@@ -1,0 +1,65 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introducción y Marco Teórico}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Fundamento Matemático de la Arquitectura Híbrida CNN-BiLSTM}{1}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.1.1}Capa de Incrustación (\textit  {Embedding})}{1}{subsubsection.1.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.1.2}Bloque Convolucional 1D y Agrupación Temporal (\texttt  {Conv1D} + \texttt  {MaxPooling1D})}{1}{subsubsection.1.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.1.3}Memoria Bidireccional de Largo-Corto Plazo (\texttt  {Bidirectional(LSTM)})}{2}{subsubsection.1.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.1.4}Regularización y Clasificación Binaria}{2}{subsubsection.1.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Desarrollo}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Diseño Orientado a Objetos del Sistema}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}Atributos configurables de \texttt  {ClasificadorSentimientosCNNBiLSTM} y mecanismo de construcción flexible.}{3}{lstlisting.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Partes 1, 2 y 3: Modelo Base CNN-BiLSTM en IMDb (Inglés)}{3}{subsection.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Arquitectura por capas de \texttt  {IMDb\_Base\_k\_5\_1\_Conv1D}.}}{4}{table.1}\protected@file@percent }
+\newlabel{tab:resumen_imdb_base}{{1}{4}{Arquitectura por capas de \texttt {IMDb\_Base\_k\_5\_1\_Conv1D}}{table.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Reporte de clasificación del modelo base en IMDb ($25\,000$ reseñas de prueba).}}{4}{table.2}\protected@file@percent }
+\newlabel{tab:metricas_imdb_base}{{2}{4}{Reporte de clasificación del modelo base en IMDb ($25\,000$ reseñas de prueba)}{table.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Actividades Entregables (Versión en Inglés --- IMDb)}{4}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Actividad 1: Prueba con Texto Nuevo y Comparación contra Solución de Referencia}{4}{subsection.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Curvas de exactitud y pérdida en IMDb para el modelo base (\texttt  {kernel\_size=5}, $4$ épocas).}}{5}{figure.1}\protected@file@percent }
+\newlabel{fig:imdb_curvas_base}{{1}{5}{Curvas de exactitud y pérdida en IMDb para el modelo base (\texttt {kernel\_size=5}, $4$ épocas)}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Matriz de confusión del modelo base sobre las $25\,000$ reseñas de prueba de IMDb.}}{5}{figure.2}\protected@file@percent }
+\newlabel{fig:imdb_matriz_base}{{2}{5}{Matriz de confusión del modelo base sobre las $25\,000$ reseñas de prueba de IMDb}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Inferencia en IMDb: solución de referencia vs. implementación POO base y modo con contracciones.}}{6}{table.3}\protected@file@percent }
+\newlabel{tab:inferencia_imdb}{{3}{6}{Inferencia en IMDb: solución de referencia vs. implementación POO base y modo con contracciones}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Actividad 2: Análisis de Sobreajuste (\textit  {Overfitting})}{6}{subsection.3.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Evolución de entrenamiento vs. validación a lo largo de $7$ épocas en IMDb.}}{7}{table.4}\protected@file@percent }
+\newlabel{tab:sobreajuste_imdb}{{4}{7}{Evolución de entrenamiento vs. validación a lo largo de $7$ épocas en IMDb}{table.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Diagnóstico de sobreajuste en IMDb durante $7$ épocas (mínimo de \texttt  {val\_loss} en la Época 2).}}{7}{figure.3}\protected@file@percent }
+\newlabel{fig:imdb_overfitting}{{3}{7}{Diagnóstico de sobreajuste en IMDb durante $7$ épocas (mínimo de \texttt {val\_loss} en la Época 2)}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Actividad 3: Experimento de Arquitectura (\texttt  {kernel\_size=3} y Doble \texttt  {Conv1D})}{7}{subsection.3.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Comparativa cuantitativa entre el modelo base (\texttt  {1 Conv1D, k=5}) y el Experimento 3 (\texttt  {2 Conv1D, k=3}) en IMDb ($25\,000$ muestras de prueba).}}{8}{table.5}\protected@file@percent }
+\newlabel{tab:exp3_imdb}{{5}{8}{Comparativa cuantitativa entre el modelo base (\texttt {1 Conv1D, k=5}) y el Experimento 3 (\texttt {2 Conv1D, k=3}) en IMDb ($25\,000$ muestras de prueba)}{table.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Comparativa de desempeño en prueba y tiempo total de entrenamiento entre IMDb Base y Experimento 3.}}{8}{figure.4}\protected@file@percent }
+\newlabel{fig:imdb_exp_arquitectura}{{4}{8}{Comparativa de desempeño en prueba y tiempo total de entrenamiento entre IMDb Base y Experimento 3}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Actividad 4: Pregunta de Reflexión (\texttt  {Conv1D} antes de \texttt  {BiLSTM})}{9}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Parte 4: Adaptación Completa al Español (\texttt  {TextVectorization} + FilmAffinity)}{9}{section.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Reporte de clasificación de \texttt  {Espanol\_Base\_TextVectorization} ($960$ reseñas de prueba).}}{10}{table.6}\protected@file@percent }
+\newlabel{tab:metricas_es_base}{{6}{10}{Reporte de clasificación de \texttt {Espanol\_Base\_TextVectorization} ($960$ reseñas de prueba)}{table.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Curvas de aprendizaje del modelo base en español (FilmAffinity + \texttt  {TextVectorization}, $5$ épocas).}}{10}{figure.5}\protected@file@percent }
+\newlabel{fig:es_curvas_base}{{5}{10}{Curvas de aprendizaje del modelo base en español (FilmAffinity + \texttt {TextVectorization}, $5$ épocas)}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Matriz de confusión del modelo base en español sobre las $960$ reseñas de prueba.}}{10}{figure.6}\protected@file@percent }
+\newlabel{fig:es_matriz_base}{{6}{10}{Matriz de confusión del modelo base en español sobre las $960$ reseñas de prueba}{figure.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Pruebas de Inferencia con Frases Nuevas en Español}{11}{subsection.4.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Resultados de inferencia cualitativa en español: Modelo Base vs. \texttt  {\# MEJORA INCLUIDA}.}}{11}{table.7}\protected@file@percent }
+\newlabel{tab:inferencia_es}{{7}{11}{Resultados de inferencia cualitativa en español: Modelo Base vs. \texttt {\# MEJORA INCLUIDA}}{table.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Comparación Inglés vs. Español y Mejoras Incluidas}{11}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Comparación entre la Versión 1 (IMDb) y la Versión 2 (Español)}{11}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Implementación de \texttt  {\# MEJORA INCLUIDA} y Resultados Comparativos}{12}{subsection.5.2}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}Fragmento de \texttt  {Practica10\_Red\_Recursiva\_Profunda.ipynb} marcado con \texttt  {\# MEJORA INCLUIDA}.}{12}{lstlisting.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Resumen global de los cinco modelos entrenados en Práctica 10.}}{13}{table.8}\protected@file@percent }
+\newlabel{tab:resumen_global_p10}{{8}{13}{Resumen global de los cinco modelos entrenados en Práctica 10}{table.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Comparativa global de exactitud, F1-Score Macro y tiempo de entrenamiento entre modelos base, Experimento 3 y variantes con \texttt  {\# MEJORA INCLUIDA}.}}{13}{figure.7}\protected@file@percent }
+\newlabel{fig:comparativa_mejoras}{{7}{13}{Comparativa global de exactitud, F1-Score Macro y tiempo de entrenamiento entre modelos base, Experimento 3 y variantes con \texttt {\# MEJORA INCLUIDA}}{figure.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Curvas de entrenamiento de \texttt  {IMDb Mejora Incluida} (\texttt  {EarlyStopping} restaura Época 1 con \texttt  {val\_loss = 0.2947}).}}{14}{figure.8}\protected@file@percent }
+\newlabel{fig:imdb_curvas_mejorado}{{8}{14}{Curvas de entrenamiento de \texttt {IMDb Mejora Incluida} (\texttt {EarlyStopping} restaura Época 1 con \texttt {val\_loss = 0.2947})}{figure.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Curvas de entrenamiento de \texttt  {Español Mejora Incluida} (\texttt  {SpatialDropout1D(0.25) + Conv1D(k=3) + BiLSTM(48) + EarlyStopping} restaurando Época 3 con \texttt  {val\_loss = 0.4391}; el rótulo superior del cuaderno corresponde a la plantilla compartida).}}{14}{figure.9}\protected@file@percent }
+\newlabel{fig:es_curvas_mejorado}{{9}{14}{Curvas de entrenamiento de \texttt {Español Mejora Incluida} (\texttt {SpatialDropout1D(0.25) + Conv1D(k=3) + BiLSTM(48) + EarlyStopping} restaurando Época 3 con \texttt {val\_loss = 0.4391}; el rótulo superior del cuaderno corresponde a la plantilla compartida)}{figure.9}{}}
+\bibcite{hochreiter1997}{1}
+\bibcite{kim2014}{2}
+\bibcite{maas2011}{3}
+\bibcite{keras_docs}{4}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusiones}{15}{section.6}\protected@file@percent }
+\gdef \@abspage@last{18}
