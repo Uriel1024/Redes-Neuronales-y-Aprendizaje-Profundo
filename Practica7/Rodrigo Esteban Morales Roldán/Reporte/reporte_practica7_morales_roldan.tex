@@ -1,0 +1,441 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\decimalpoint
+\setlength{\emergencystretch}{3em}
+
+% Paleta institucional (Guinda IPN y Gris Pizarra)
+\definecolor{guinda}{rgb}{0.45,0.10,0.23}
+\definecolor{pizarra}{rgb}{0.18,0.24,0.31}
+\definecolor{fondocod}{rgb}{0.97,0.96,0.97}
+\definecolor{fondotit}{rgb}{0.96,0.93,0.94}
+\definecolor{kwcol}{rgb}{0.45,0.10,0.23}
+\definecolor{strcol}{rgb}{0.07,0.42,0.35}
+\definecolor{cmcol}{rgb}{0.43,0.47,0.52}
+
+% Estilo de secciones
+\titleformat{\section}
+  {\Large\bfseries\color{guinda}}
+  {\thesection.}{0.6em}{}[\vspace{2pt}\color{guinda}\hrule height 0.6pt]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{pizarra}}
+  {\thesubsection}{0.6em}{}
+
+% Encabezados y pies de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{pizarra}\textit{Práctica 07: Redes de Hopfield}}
+\fancyhead[R]{\small\color{pizarra}\textit{Morales Roldán Rodrigo Esteban}}
+\fancyfoot[C]{\small\color{pizarra}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Estilo de código Python y consola
+\lstset{
+    language=Python,
+    backgroundcolor=\color{fondocod},
+    frame=leftline,
+    framerule=2pt,
+    rulecolor=\color{guinda},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{kwcol}\bfseries,
+    commentstyle=\color{cmcol}\itshape,
+    stringstyle=\color{strcol},
+    numbers=left,
+    numberstyle=\tiny\color{cmcol},
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    columns=flexible,
+    keepspaces=true,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+
+\lstdefinestyle{salida}{
+    language={},
+    backgroundcolor=\color{fondocod},
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{pizarra},
+    basicstyle=\ttfamily\footnotesize,
+    numbers=none,
+    keywordstyle={},
+    commentstyle={},
+    stringstyle={},
+    breaklines=true,
+    columns=flexible,
+    keepspaces=true,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \thispagestyle{empty}
+    \begin{minipage}{0.18\textwidth}
+        \includegraphics[width=\textwidth]{logo_ipn.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.60\textwidth}
+        \centering
+        {\Large\scshape\bfseries\color{guinda} Instituto Politécnico Nacional}\\[0.2cm]
+        {\large\scshape\color{pizarra} Escuela Superior de Cómputo (ESCOM)}\\[0.15cm]
+        {\normalsize\textbf{Ingeniería en Inteligencia Artificial}}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.18\textwidth}
+        \flushright
+        \includegraphics[width=\textwidth]{logo_escom.png}
+    \end{minipage}
+
+    \vspace{2.2cm}
+
+    \begin{center}
+        {\large\color{pizarra}\textsc{Unidad de Aprendizaje: Redes Neuronales y Aprendizaje Profundo}}
+    \end{center}
+
+    \vspace{0.8cm}
+
+    \noindent\colorbox{fondotit}{%
+        \parbox{\dimexpr\linewidth-2\fboxsep}{%
+            \centering
+            \vspace{0.6cm}
+            {\color{guinda}\rule{0.92\linewidth}{1.2pt}}\\[0.45cm]
+            {\LARGE\bfseries\color{pizarra} Práctica 07: Memorias Asociativas de Hopfield (1D, 2D, Regla de Storkey y Hopfield Moderno)}\\[0.45cm]
+            {\color{guinda}\rule{0.92\linewidth}{1.2pt}}
+            \vspace{0.5cm}
+        }%
+    }
+
+    \vspace{2.4cm}
+
+    \begin{center}
+        \renewcommand{\arraystretch}{1.45}
+        \begin{tabular}{p{4.2cm} p{9.2cm}}
+            \toprule
+            \textbf{\color{guinda}Alumno:} & Morales Roldán Rodrigo Esteban \\
+            \textbf{\color{guinda}Docente:} & Saúl de la O Torres \\
+            \textbf{\color{guinda}Cuaderno asociado:} & \texttt{Practica7\_Hopfield\_Morales\_Roldan.ipynb} \\
+            \textbf{\color{guinda}Fecha de entrega:} & Diciembre de 2026 \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \vfill
+    \begin{center}
+        {\small\color{cmcol} Ciudad de México, México — Semestre 2026}
+    \end{center}
+\end{titlepage}
+
+\newpage
+\thispagestyle{plain}
+\tableofcontents
+\vspace{1cm}
+\listoffigures
+\newpage
+
+\section{Arquitectura Orientada a Objetos y Planteamiento}
+
+En esta práctica se analizan, programan y validan las \textbf{Redes de Hopfield} como sistemas dinámicos recurrentes orientados a la recuperación de memorias asociativas. El desarrollo abarca desde las formulaciones bipolares clásicas hasta el modelo continuo moderno basado en atención:
+
+\begin{enumerate}
+    \item \textbf{Hopfield Clásico 1D (\texttt{Hopfield1D}):} aplicado sobre el conjunto \textit{Iris}, binarizando sus $4$ atributos continuos respecto a la media aritmética y entrenando los pesos mediante la regla de Hebb con actualización síncrona.
+    \item \textbf{Hopfield Clásico 2D (\texttt{Hopfield2D}):} aplicado al conjunto \textit{Wine} ($13$ variables químicas) mediante codificación de termómetro binario por cuartiles en matrices de $13 \times 4 = 52$ neuronas, dinámica asíncrona y cálculo de energía de Lyapunov.
+    \item \textbf{Modelo Unificado con Regla de Storkey (\texttt{RedHopfield}):} integra soporte 1D y 2D, incorpora el aprendizaje incremental de Storkey y evalúa la generalización mediante una partición \textit{Train/Test} ($80\%/20\%$).
+    \item \textbf{Hopfield Moderno Continuo (\texttt{HopfieldModerno}):} basado en Ramsauer et al. (2020), opera directamente sobre vectores y tensores en $\mathbb{R}^d$ usando actualización \textit{Softmax}, función de energía \textit{LogSumExp}, análisis sináptico ($13 \times 13$) y \textit{denoising} ante ruido gaussiano.
+\end{enumerate}
+
+\textbf{Nota sobre la nomenclatura del guion:} Aunque el documento guía aparece titulado como \textit{«Practica 07 Modelo de Kohonen (Una y Dos dimensiones)»}, la totalidad del desarrollo matemático y los ejercicios corresponden a \textbf{Redes de Hopfield}.
+
+\subsection{Organización Modular en Clases}
+Atendiendo la directriz de encapsular todo el código experimental dentro de clases con nombres descriptivos, el cuaderno \texttt{Practica7\_Hopfield\_Morales\_Roldan.ipynb} separa las cuatro arquitecturas neuronales de sus tres clases orquestadoras, detalladas en el Cuadro~\ref{tab:arquitectura}.
+
+\begin{table}[H]
+    \centering
+    \caption{Resumen de clases implementadas en el cuaderno de trabajo.}
+    \label{tab:arquitectura}
+    \begin{tabular}{p{5.5cm} p{9.5cm}}
+        \toprule
+        \textbf{Identificador de Clase} & \textbf{Función Principal} \\
+        \midrule
+        \texttt{Hopfield1D} & Memoria asociativa bipolar 1D (regla de Hebb y actualización síncrona). \\
+        \texttt{Hopfield2D} & Memoria bipolar 2D ($13 \times 4$) con dinámica asíncrona y energía de Lyapunov. \\
+        \texttt{RedHopfield} & Clase unificada 1D/2D que soporta aprendizaje de Hebb o Storkey. \\
+        \texttt{HopfieldModerno} & Red continua tipo atención (\textit{Softmax}), energía \textit{LogSumExp} y matriz efectiva. \\
+        \texttt{GestorHopfieldClasico} & Orquesta la binarización, codificación termómetro y pruebas base 1D y 2D. \\
+        \texttt{BancoPruebasStorkey} & Ejecuta el contraste Hebb vs. Storkey ($80/20$) y grafica la reconstrucción 2D. \\
+        \texttt{AnalizadorHopfieldContinuo} & Evalúa Hopfield Moderno en Iris 1D y Vinos 2D ($13 \times 2$) y analiza el \textit{denoising}. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Modelos Clásicos de Hopfield en 1D y 2D}
+
+\subsection{Hopfield 1D sobre el Dataset Iris}
+El conjunto \textit{Iris} contiene $150$ flores descritas por $4$ medidas continuas y divididas en $3$ especies (\textit{Setosa}, \textit{Versicolor} y \textit{Virginica}). Dentro de \texttt{GestorHopfieldClasico}, cada columna se binariza al alfabeto $\{-1, +1\}$ usando su media como punto de corte y posteriormente se calcula el vector prototipo promedio por especie:
+
+\begin{lstlisting}
+@staticmethod
+def _binarizar_por_media(X):
+    medias = X.mean(axis=0)
+    return np.where(X >= medias, 1, -1)
+
+prototipos = np.array([
+    np.where(X_bin[y == c].mean(axis=0) >= 0, 1, -1)
+    for c in range(3)
+])
+\end{lstlisting}
+
+La clase \texttt{Hopfield1D} construye $W \in \mathbb{R}^{4 \times 4}$ sumando los productos externos $p p^T$, anulando la diagonal ($w_{ii} = 0$) y dividiendo entre $N = 4$. Para validar la recuperación, se tomó la muestra \texttt{X\_bin[0]} (Setosa), se invirtió el primer bit y se ejecutó \texttt{predecir} de forma síncrona:
+
+\begin{lstlisting}[style=salida]
+>>> EXPERIMENTO 1: HOPFIELD 1D (IRIS) <<<
+Prototipos 1D obtenidos:
+ [[-1  1 -1 -1]
+ [ 1 -1  1  1]
+ [ 1 -1  1  1]]
+
+Prototipo Setosa (Clase 0): [-1  1 -1 -1]
+Vector con bit invertido:  [ 1  1 -1 -1]
+Vector recuperado:         [-1.  1. -1. -1.]
+\end{lstlisting}
+
+La red corrige el bit alterado y recupera exactamente el atractor de \textit{Setosa} (\texttt{[-1, 1, -1, -1]}). Sin embargo, el resultado deja ver una restricción estructural importante: al reducir $4$ características continuas a $4$ bits, \textit{Versicolor} y \textit{Virginica} colapsan en el mismo patrón \texttt{[1, -1, 1, 1]}.
+
+\subsection{Hopfield 2D sobre el Dataset Wine}
+Para el conjunto \textit{Wine} ($178$ muestras, $13$ atributos químicos y $3$ clases), \texttt{GestorHopfieldClasico} emplea una codificación de \textbf{termómetro binario} con los percentiles $[20, 40, 60, 80]$, asignando $4$ neuronas por variable para formar matrices de $13 \times 4$ ($N = 52$ neuronas):
+
+\begin{lstlisting}
+@staticmethod
+def _termometro_cuartiles(muestra, referencias):
+    percentiles = np.percentile(referencias, [20, 40, 60, 80], axis=0)
+    return np.where(muestra[:, None] >= percentiles.T, 1, -1)
+\end{lstlisting}
+
+En \texttt{Hopfield2D}, cada matriz se aplana mediante \texttt{ravel()} para entrenar $W \in \mathbb{R}^{52 \times 52}$. Durante la inferencia se actualiza una neurona a la vez en orden permutado aleatoriamente (\textbf{dinámica asíncrona}) y se registra en cada época la función de energía de Lyapunov:
+\begin{equation}
+    E(s) = -\frac{1}{2} s^T W s
+\end{equation}
+
+Al corromper el $25\%$ de las celdas del prototipo de Vino Clase 1 (\texttt{semilla=42}) y ejecutar $5$ épocas, se obtuvo:
+
+\begin{lstlisting}[style=salida]
+>>> EXPERIMENTO 2: HOPFIELD 2D (VINOS 13x4) <<<
+Dimensión del patrón 2D: (13, 4)
+Coincidencia inicial (25% ruido): 69.2%
+Coincidencia tras recuperación:   100.0%
+Traza de energía Lyapunov: [-3.92, -26.85, -26.85, -26.85, -26.85, -26.85]
+\end{lstlisting}
+
+Partiendo de una coincidencia de $69.2\%$, la red reconstruye el $100.0\%$ del prototipo original desde la primera época, disminuyendo la energía desde $-3.92$ hasta estabilizarse en el mínimo local $-26.85$.
+
+\section{Regla Incremental de Storkey y Validación 80/20}
+
+La clase unificada \texttt{RedHopfield} permite operar indistintamente en 1D y 2D, incorporando la \textbf{Regla de Storkey}. A diferencia de Hebb, Storkey actualiza los pesos patrón por patrón restando la proyección del campo local previo $h^{\nu} = W^{\nu-1}\xi^{\nu}$:
+\begin{equation}
+    w_{ij}^{\nu} = w_{ij}^{\nu-1} + \frac{1}{N}\left(\xi_i^{\nu}\xi_j^{\nu} - \xi_i^{\nu}h_{ji}^{\nu} - h_{ij}^{\nu}\xi_j^{\nu}\right), \qquad w_{ii} = 0
+\end{equation}
+
+En el cuaderno, esta regla se vectoriza aprovechando que la diagonal de $W$ es nula:
+\begin{lstlisting}
+def entrenar_storkey(self, patrones):
+    self.W = np.zeros((self.N, self.N), dtype=float)
+    for p in patrones:
+        v = p.ravel()
+        h = self.W @ v
+        delta = np.outer(v, v) - np.outer(v, h) - np.outer(h, v)
+        self.W += delta / self.N
+        np.fill_diagonal(self.W, 0.0)
+\end{lstlisting}
+
+Mediante \texttt{BancoPruebasStorkey} se evaluó el desempeño sobre una partición $80\%/20\%$ (\texttt{random\_state=42}), calculando umbrales, cuartiles y prototipos exclusivamente con el subconjunto de entrenamiento y asignando la clase según la mínima distancia de Hamming. Los resultados aparecen en el Cuadro~\ref{tab:comparativa_storkey}.
+
+\begin{table}[H]
+    \centering
+    \caption{Exactitud en el conjunto de prueba ($20\%$) comparando Hebb y Storkey.}
+    \label{tab:comparativa_storkey}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Configuración Experimental} & \textbf{Exactitud Hebb} & \textbf{Exactitud Storkey} \\
+        \midrule
+        Iris 1D ($N = 4$ neuronas, $M = 3$ prototipos) & $56.67\%$ & $56.67\%$ \\
+        Vinos 2D ($N = 52$ neuronas, matriz $13 \times 4$) & $94.44\%$ & $94.44\%$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Adicionalmente, se ejecutó una prueba visual de robustez aplicando $30\%$ de ruido binario sobre el prototipo de Vino Clase 0 (\texttt{semilla=10}) y recuperando con actualización asíncrona durante $6$ épocas. La salida numérica y la Figura~\ref{fig:storkey_2d} ilustran el comportamiento:
+
+\begin{lstlisting}[style=salida]
+[Prueba visual 30% ruido] Similitud inicial: 71.2%
+[Prueba visual 30% ruido] Similitud final:   84.6%
+[Prueba visual 30% ruido] Energías: [-6.25, -18.44, -18.44]
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{fig_storkey_2d.png}
+    \caption{Reconstrucción 2D en Vinos ($13 \times 4$) mediante la regla de Storkey bajo $30\%$ de ruido y evolución de la energía de Lyapunov.}
+    \label{fig:storkey_2d}
+\end{figure}
+
+En la Figura~\ref{fig:storkey_2d} se distinguen cuatro etapas: (1) el patrón prototipo de Vino Clase 0 en rojo ($+1$) y azul ($-1$); (2) la entrada perturbada con $71.2\%$ de similitud residual; (3) la salida recuperada tras $2$ épocas, donde la coincidencia asciende a $84.6\%$ al corregir múltiples filas completas (como las características $2$, $3$, $4$, $8$ y $10$); y (4) la curva de Lyapunov, que desciende de forma monótona de $-6.25$ a $-18.44$ y se estabiliza al alcanzar el atractor.
+
+\section{Redes de Hopfield Modernas en Espacio Continuo}
+
+Las Redes de Hopfield Modernas (Ramsauer et al., 2020) prescinden de la binarización y operan en $\mathbb{R}^d$ almacenando las muestras en columnas de $X \in \mathbb{R}^{d \times M}$. Su regla de actualización es matemáticamente equivalente a la autoatención de los \textit{Transformers}:
+\begin{equation}
+    \xi^{\text{nuevo}} = X \cdot \operatorname{softmax}(\beta X^T \xi)
+\end{equation}
+asociada a la función de energía continua \textit{LogSumExp}:
+\begin{equation}
+    E(\xi) = -\frac{1}{\beta} \ln\left(\sum_{\mu=1}^{M} \exp\left(\beta\, (X^T \xi)_\mu\right)\right) + \frac{1}{2} \xi^T \xi
+\end{equation}
+
+La implementación central en \texttt{HopfieldModerno} resuelve ambos pasos en forma vectorizada:
+\begin{lstlisting}
+def energia(self, xi) -> float:
+    x_flat = xi.ravel()
+    logits = self.beta * (self.memoria.T @ x_flat)
+    lse = np.log(np.sum(np.exp(logits))) / self.beta
+    return float(-lse + 0.5 * np.dot(x_flat, x_flat))
+
+def predecir(self, consulta, pasos: int = 3):
+    xi = consulta.ravel().copy()
+    for _ in range(pasos):
+        pesos = softmax(self.beta * (self.memoria.T @ xi))
+        xi = self.memoria @ pesos
+    return xi.reshape(self.forma_original)
+\end{lstlisting}
+
+Al almacenar todas las muestras de entrenamiento estandarizadas (\texttt{StandardScaler}), la clase \texttt{AnalizadorHopfieldContinuo} evaluó Iris 1D ($\beta = 8.0$, $2$ pasos) y Vinos 2D mediante el tensor continuo $13 \times 2$ dado por \texttt{np.stack([X,}\allowbreak \texttt{np.tanh(X)],}\allowbreak \texttt{axis=-1)} ($\beta = 5.0$, $2$ pasos), además del experimento de \textit{denoising} continuo con ruido gaussiano ($\mu = 0, \sigma = 0.8$):
+
+\begin{lstlisting}[style=salida]
+[Hopfield Moderno] Exactitud Iris 1D (4D continuo):   83.33%
+[Hopfield Moderno] Exactitud Vinos 2D (13x2 continuo): 91.67%
+
+Muestra base: índice 0 (Clase 0)
+Atractor convergente: índice 14 (Clase 0)
+Energía LogSumExp -> Inicial: -8.0648 | Final: -14.2547
+MSE entrada ruidosa vs. original:      0.4439
+MSE recuperado vs. original (idx 0):   0.9145
+MSE recuperado vs. atractor (idx 14): 8.14e-22
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{fig_hopfield_moderno.png}
+    \caption{Matriz de asociación sináptica $W = \frac{1}{M} X X^T$ ($13 \times 13$) y prueba de \textit{denoising} continuo con ruido gaussiano en el dataset Vinos.}
+    \label{fig:hopfield_moderno}
+\end{figure}
+
+La Figura~\ref{fig:hopfield_moderno} muestra en el panel izquierdo la estructura de correlaciones químicas entre las $13$ variables del vino y, en el panel derecho, la limpieza de la señal perturbada: la energía \textit{LogSumExp} desciende de $-8.0648$ a $-14.2547$ y la curva verde converge con precisión numérica ($\text{MSE} = 8.14 \times 10^{-22}$) al atractor de índice $14$, perteneciente también a la \textbf{Clase 0}.
+
+\section{Cuestionario Teórico-Práctico}
+
+\subsection*{Pregunta 1: ¿Cuál fue el preprocesamiento y representación (Nivel Básico) de ambas redes en 1D y en 2D?}
+\begin{itemize}
+    \item \textbf{Red 1D (Iris, 4 atributos):} cada columna fue transformada al conjunto bipolar $\{-1, +1\}$ comparando sus valores contra la media aritmética de la característica. Posteriormente, se promediaron los vectores por especie y se re-binarizaron con umbral cero para generar $3$ prototipos de longitud $N = 4$. En la validación $80/20$, las medias se calcularon exclusivamente sobre entrenamiento.
+    \item \textbf{Red 2D (Vinos, 13 atributos):} se aplicó una representación de \textbf{termómetro binario por cuartiles} usando los percentiles $[20, 40, 60, 80]$ como umbrales, produciendo $4$ neuronas por característica (matrices de $13 \times 4$, es decir $N = 52$ neuronas). Por último, se promediaron las matrices de cada clase y se binarizaron respecto a cero para definir los $3$ prototipos bidimensionales.
+\end{itemize}
+
+\subsection*{Pregunta 2: ¿Cuál es la topología y regla de Hebb a nivel básico de las redes vistas?}
+\begin{itemize}
+    \item \textbf{Topología:} son redes \textbf{monocapa totalmente recurrentes} con $N$ unidades ($N = 4$ en Iris 1D y $N = 52$ en Vinos 2D). Su matriz sináptica $W \in \mathbb{R}^{N \times N}$ es simétrica ($w_{ij} = w_{ji}$) y carece de autoconexiones ($w_{ii} = 0$), evitando que las neuronas se auto-refuercen en mínimos artificiales.
+    \item \textbf{Regla de Hebb:} codifica $M$ patrones bipolares $p^{(\mu)} \in \{-1, +1\}^N$ mediante la suma normalizada de sus productos externos:
+    \begin{equation}
+        W = \frac{1}{N} \sum_{\mu=1}^{M} p^{(\mu)}\left(p^{(\mu)}\right)^T, \qquad w_{ii} = 0
+    \end{equation}
+    Así, neuronas con signos iguales refuerzan pesos excitatorios ($w_{ij} > 0$) y neuronas con signos contrarios generan pesos inhibitorios ($w_{ij} < 0$).
+\end{itemize}
+
+\subsection*{Pregunta 3: ¿Cuál es la capacidad de almacenamiento y saturación en 1D? Explique por qué.}
+Bajo la regla de Hebb para patrones aleatorios no correlacionados, la capacidad máxima sin interferencia destructiva es $P_{\max} \approx 0.138\,N$. En Iris 1D se dispone únicamente de $N = 4$ neuronas, por lo que el límite teórico es $0.138 \times 4 \approx 0.55$ patrones, insuficiente frente a los $M = 3$ prototipos de clase. Como consecuencia de comprimir cuatro variables reales en cuatro bits, \textit{Versicolor} y \textit{Virginica} colapsan en el mismo vector (\texttt{[1, -1, 1, 1]}), mientras que \textit{Setosa} queda en \texttt{[-1, 1, -1, -1]}. Dado que dos especies distintas comparten un mismo atractor, la exactitud en prueba queda acotada al \textbf{56.67\%} tanto para Hebb como para Storkey.
+
+\subsection*{Pregunta 4: Explique la expansión dimensional a 2D y su dinámica asíncrona.}
+\begin{itemize}
+    \item \textbf{Expansión dimensional a 2D:} al codificar cada una de las $13$ características del vino en $4$ bits de termómetro, la dimensión neuronal asciende de $N = 4$ a $N = 52$. Con ello, la capacidad teórica hebbiana aumenta a $0.138 \times 52 \approx 7.17$ patrones, permitiendo alojar los $3$ prototipos de vino sin solapamiento grave y elevando la exactitud en prueba de \textbf{56.67\%} a \textbf{94.44\%}.
+    \item \textbf{Dinámica asíncrona:} en cada época se genera una permutación aleatoria de las $N$ neuronas y se actualiza una unidad a la vez utilizando los estados más recientes de las restantes:
+    \begin{equation}
+        s_i(t+1) = \operatorname{sgn}\!\left(\sum_{j \neq i} w_{ij}\,s_j(t)\right)
+    \end{equation}
+    Esta actualización secuencial sobre una matriz simétrica con diagonal cero garantiza que la energía nunca aumente y evita las oscilaciones de ciclo $2$ propias de la dinámica síncrona.
+\end{itemize}
+
+\subsection*{Pregunta 5: Explique la termodinámica de la red y función de Energía.}
+Desde la física estadística, la red de Hopfield es equivalente a un \textbf{vidrio de espín (modelo de Ising)}, donde cada neurona $s_i \in \{-1, +1\}$ representa un espín y $w_{ij}$ la intensidad de acoplamiento. La dinámica está regida por la función de Lyapunov $E(s) = -\frac{1}{2} s^T W s$. Cuando $W$ es simétrica y $w_{ii} = 0$, cada cambio de estado durante la actualización asíncrona cumple $\Delta E \le 0$, asegurando un descenso monótono hasta estabilizarse en un atractor local. Esto se comprobó experimentalmente en Vinos 2D con $25\%$ de ruido (caída de $-3.92$ a $-26.85$ con $100.0\%$ de recuperación) y en Storkey 2D con $30\%$ de ruido (caída de $-6.25$ a $-18.44$).
+
+\subsection*{Pregunta 6: ¿Qué diferencias hay entre Regla de Hebb vs. Regla de Storkey?}
+El Cuadro~\ref{tab:hebb_vs_storkey} sintetiza las diferencias teóricas y experimentales observadas entre ambas reglas.
+
+\begin{table}[H]
+    \centering
+    \caption{Contraste entre la regla de Hebb y la regla incremental de Storkey.}
+    \label{tab:hebb_vs_storkey}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{6.2cm}}
+        \toprule
+        \textbf{Criterio} & \textbf{Regla de Hebb} & \textbf{Regla de Storkey} \\
+        \midrule
+        \textbf{Formulación} & Suma global $W = \frac{1}{N}\sum_{\nu}\xi^{\nu}(\xi^{\nu})^T$ con $w_{ii}=0$. & Incremental: incorpora términos $-(\xi_i^{\nu}h_{ji}^{\nu} + h_{ij}^{\nu}\xi_j^{\nu})/N$ usando $h^{\nu}=W^{\nu-1}\xi^{\nu}$. \\
+        \textbf{Manejo de interferencia} & No considera patrones previos; sensible a correlación entre clases. & Descuenta la proyección sobre la memoria previa, ampliando las cuencas de atracción. \\
+        \textbf{Capacidad límite} & $\approx 0.138\,N$ patrones. & $\approx 0.25\,N$ patrones. \\
+        \textbf{Desempeño medido} & $94.44\%$ en Vinos 2D y $56.67\%$ en Iris 1D. & Iguala $94.44\%$ en Vinos 2D y $56.67\%$ en Iris 1D; con $30\%$ de ruido en Vino Clase 0 eleva la similitud de $71.2\%$ a $84.6\%$. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection*{Pregunta 7: Dé interpretación de la matriz de pesos en vinos analizando el mapa de calor.}
+En el panel izquierdo de la Figura~\ref{fig:hopfield_moderno}, la matriz efectiva $W = \frac{1}{M} X X^T$ ($13 \times 13$) sobre atributos estandarizados equivale a la matriz de correlación sináptica:
+\begin{itemize}
+    \item \textbf{Diagonal unitaria ($w_{ii} = 1.0$, rojo intenso):} refleja la varianza unitaria resultante de aplicar \texttt{StandardScaler}.
+    \item \textbf{Grupos excitatorios (rojo):} se aprecian fuertes asociaciones positivas entre \textit{Fenoles Totales} $\leftrightarrow$ \textit{Flavonoides} ($+0.865$), \textit{Flavonoides} $\leftrightarrow$ \textit{OD280/OD315} ($+0.787$), \textit{Fenoles Totales} $\leftrightarrow$ \textit{OD280/OD315} ($+0.700$), \textit{Flavonoides} $\leftrightarrow$ \textit{Proantocianidinas} ($+0.653$) y \textit{Alcohol} $\leftrightarrow$ \textit{Prolina} ($+0.644$).
+    \item \textbf{Grupos inhibitorios (azul):} destacan correlaciones negativas entre \textit{Ácido Málico} $\leftrightarrow$ \textit{Matiz (Hue)} ($-0.561$), \textit{Flavonoides} $\leftrightarrow$ \textit{Fenoles No-Flavonoides} ($-0.538$), \textit{Intensidad de Color} $\leftrightarrow$ \textit{Matiz} ($-0.522$) y \textit{Fenoles No-Flavonoides} $\leftrightarrow$ \textit{OD280/OD315} ($-0.503$), reprimiendo combinaciones químicas incompatibles durante la recuperación.
+\end{itemize}
+
+\subsection*{Pregunta 8: De la transición a redes de Hopfield Modernas, explique cómo mejora la red.}
+La evolución hacia el modelo continuo con regla \textit{Softmax} introduce cuatro mejoras decisivas:
+\begin{enumerate}
+    \item \textbf{Preservación de información continua:} trabaja directamente en $\mathbb{R}^d$, evitando la binarización que colapsaba clases en Iris 1D.
+    \item \textbf{Capacidad exponencial $O(2^{d/2})$:} permite almacenar la totalidad de las muestras de entrenamiento ($120$ en Iris y $142$ en Vinos) en lugar de solo $3$ prototipos promediados.
+    \item \textbf{Dinámica equivalente a Atención:} la actualización ponderada por $\operatorname{softmax}(\beta X^T \xi)$ concentra la masa sobre el atractor más cercano en apenas $2$ o $3$ iteraciones.
+    \item \textbf{Salto cuantitativo y \textit{denoising}:} la exactitud en Iris 1D asciende de \textbf{56.67\%} a \textbf{83.33\%} ($\beta=8.0$), Vinos 2D ($13 \times 2$) alcanza \textbf{91.67\%} ($\beta=5.0$) y el filtro de ruido gaussiano ($\sigma=0.8$) reduce la energía \textit{LogSumExp} de $-8.0648$ a $-14.2547$, convergiendo exactamente ($\text{MSE}=8.14 \times 10^{-22}$) a un patrón válido de la Clase 0.
+\end{enumerate}
+
+\subsection*{Pregunta 9: Reporte todo lo que hizo y vio de la práctica.}
+\begin{enumerate}
+    \item Se estructuró el código en cuatro clases base (\texttt{Hopfield1D}, \texttt{Hopfield2D}, \texttt{RedHopfield}, \texttt{HopfieldModerno}) y tres clases gestoras (\texttt{GestorHopfieldClasico}, \texttt{BancoPruebasStorkey}, \texttt{AnalizadorHopfieldContinuo}).
+    \item En \textbf{Iris 1D}, la binarización por media colapsó \textit{Versicolor} y \textit{Virginica} en \texttt{[1, -1, 1, 1]}, mientras que \texttt{Hopfield1D} restauró correctamente \textit{Setosa} (\texttt{[-1, 1, -1, -1]}) al invertir el primer bit de \texttt{X\_bin[0]}.
+    \item En \textbf{Vinos 2D} ($13 \times 4$), \texttt{Hopfield2D} reconstruyó el $100.0\%$ del prototipo Clase 1 tras aplicar $25\%$ de ruido (similitud inicial $69.2\%$), reduciendo la energía de $-3.92$ a $-26.85$.
+    \item En la comparativa \textbf{Hebb vs. Storkey} ($80/20$), ambos lograron $56.67\%$ en Iris 1D y $94.44\%$ en Vinos 2D; con $30\%$ de ruido en Vino Clase 0 (Figura~\ref{fig:storkey_2d}), Storkey 2D elevó la similitud de $71.2\%$ a $84.6\%$ con caída monótona de energía de $-6.25$ a $-18.44$.
+    \item En \textbf{Hopfield Moderno}, Iris subió a $83.33\%$ y Vinos $13 \times 2$ obtuvo $91.67\%$; el mapa de calor $13 \times 13$ (Figura~\ref{fig:hopfield_moderno}) evidenció los grupos excitatorios e inhibitorios, y el \textit{denoising} gaussiano convergió al atractor índice $14$ de la Clase 0 ($\text{MSE}=8.14 \times 10^{-22}$).
+\end{enumerate}
+
+\section{Conclusiones}
+
+Los experimentos desarrollados permiten contrastar de forma empírica las capacidades y límites de las distintas generaciones de Redes de Hopfield. En el caso clásico 1D con solo $4$ neuronas, la baja capacidad teórica ($P_{\max} \approx 0.138N$) y la pérdida de resolución por binarización explican el colapso entre especies cercanas y el techo de $56.67\%$ en Iris. Al expandir la codificación a una matriz 2D de $13 \times 4 = 52$ neuronas en Vinos bajo actualización asíncrona, la red supera el umbral de saturación, alcanza $94.44\%$ en prueba y garantiza un descenso monótono de la energía de Lyapunov, reforzado por las cuencas de atracción más amplias de la regla de Storkey. Finalmente, la transición a las Redes de Hopfield Modernas en el dominio continuo elimina la pérdida de información binaria y escala exponencialmente la memoria mediante atención \textit{Softmax}, elevando el desempeño en Iris a $83.33\%$ y logrando una recuperación continua exacta frente a perturbaciones gaussianas.
+
+\end{document}

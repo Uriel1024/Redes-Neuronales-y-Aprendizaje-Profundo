@@ -1,0 +1,1 @@
+Tiempo de ejecución del kernel: 160110.671875 ms
