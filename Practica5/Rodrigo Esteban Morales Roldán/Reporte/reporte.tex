@@ -1,0 +1,661 @@
+% !TeX spellcheck = es_MX
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage[table]{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+% Paleta institucional sobria (guinda IPN y azul pizarra)
+\definecolor{ipnguinda}{HTML}{6C1D45}
+\definecolor{slateoscuro}{HTML}{1F2937}
+\definecolor{fondocaja}{HTML}{F8F5F7}
+\definecolor{fondotabla}{HTML}{F3ECEF}
+\definecolor{codebg}{HTML}{F7F8FA}
+\definecolor{codeframe}{HTML}{CBD5E1}
+\definecolor{codekw}{HTML}{6C1D45}
+\definecolor{codecmt}{HTML}{475569}
+\definecolor{codestr}{HTML}{0F766E}
+
+% Encabezados y pies de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slateoscuro}\textit{Práctica 5: Memoria Asociativa de Hopfield}}
+\fancyhead[R]{\small\color{ipnguinda}\textbf{ESCOM -- IPN}}
+\fancyfoot[L]{\small\color{slateoscuro}Rodrigo Esteban Morales Roldán}
+\fancyfoot[R]{\small\color{slateoscuro}Página \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+% Estilo de títulos de sección y subsección
+\titleformat{\section}
+  {\Large\bfseries\color{ipnguinda}}
+  {\thesection.}{0.6em}{}[\color{ipnguinda}\titlerule]
+\titleformat{\subsection}
+  {\large\bfseries\color{slateoscuro}}
+  {\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{ipnguinda}}
+  {\thesubsubsection}{0.5em}{}
+
+% Cajas de resumen
+\newtcolorbox{cajahallazgo}[1]{
+  colback=fondocaja,
+  colframe=ipnguinda,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,
+  fonttitle=\bfseries\small,
+  title={#1}
+}
+
+% Estilo de código Python
+\lstdefinestyle{pyrodrigo}{
+	language=Python,
+	backgroundcolor=\color{codebg},
+	frame=leftline,
+	framerule=2.5pt,
+	rulecolor=\color{ipnguinda},
+	numbers=left,
+	numberstyle=\tiny\color{codecmt},
+	numbersep=8pt,
+	basicstyle=\ttfamily\footnotesize,
+	keywordstyle=\color{codekw}\bfseries,
+	commentstyle=\color{codecmt}\itshape,
+	stringstyle=\color{codestr},
+	breaklines=true,
+	showstringspaces=false,
+	tabsize=4,
+	captionpos=b,
+	literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	         {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	         {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+\lstset{style=pyrodrigo}
+
+\begin{document}
+\decimalpoint
+
+	% -------------------- PORTADA --------------------
+	\begin{titlepage}
+		\thispagestyle{empty}
+		\centering
+
+		\begin{minipage}{0.18\textwidth}
+			\includegraphics[width=\textwidth]{logo_ipn.png}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.58\textwidth}
+			\centering
+			{\Large\bfseries\color{ipnguinda} INSTITUTO POLITÉCNICO NACIONAL}\\[0.2cm]
+			{\large\scshape Escuela Superior de Cómputo (ESCOM)}\\[0.15cm]
+			{\normalsize Ingeniería en Inteligencia Artificial}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.18\textwidth}
+			\includegraphics[width=\textwidth]{logo_escom.png}
+		\end{minipage}
+
+		\vspace{1.8cm}
+
+		{\large\textbf{\color{slateoscuro} UNIDAD DE APRENDIZAJE:}}\\[0.2cm]
+		{\Large\textbf{Redes Neuronales y Aprendizaje Profundo}}
+
+		\vspace{1.4cm}
+
+		\begin{tcolorbox}[colback=fondocaja,colframe=ipnguinda,boxrule=1.2pt,arc=4pt,top=14pt,bottom=14pt,left=12pt,right=12pt]
+			\centering
+			{\huge\bfseries\color{ipnguinda} Práctica 05}\\[0.35cm]
+			{\LARGE\bfseries\color{slateoscuro} Memoria Asociativa de Hopfield aplicada a Imágenes Reales y Color RGB}
+		\end{tcolorbox}
+
+		\vspace{1.8cm}
+
+		\begin{tcolorbox}[colback=white,colframe=codeframe,boxrule=0.8pt,arc=3pt,top=10pt,bottom=10pt,left=14pt,right=14pt,width=0.88\textwidth]
+			\large
+			\begin{tabular}{ll}
+				\textbf{\color{ipnguinda} Alumno:}   & Rodrigo Esteban Morales Roldán \\[0.35cm]
+				\textbf{\color{ipnguinda} Profesor:} & Saúl de la O Torres \\[0.35cm]
+				\textbf{\color{ipnguinda} Grupo:}    & Ingeniería en Inteligencia Artificial \\[0.35cm]
+				\textbf{\color{ipnguinda} Entrega:}  & Diciembre de 2026
+			\end{tabular}
+		\end{tcolorbox}
+
+		\vfill
+		{\small\color{codecmt} Ciudad de México, México}
+	\end{titlepage}
+
+	\newpage
+	\tableofcontents
+	\vspace{0.8cm}
+	\listoffigures
+	\newpage
+
+	% -------------------- SECCIÓN 1 --------------------
+	\section{Propósito de la Práctica y Alcance}
+
+	Una \textbf{red neuronal de Hopfield} opera como una memoria autoasociativa discreta capaz de reconstruir información incompleta o contaminada por ruido. Al codificar los patrones de interés como vectores bipolares en $\{-1,+1\}^N$, la regla de aprendizaje de Hebb moldea una superficie de energía cuyos mínimos locales actúan como atractores estables del sistema dinámico.
+
+	El desarrollo experimental se implementó en el cuaderno \texttt{Practica5\_Memoria\_de\_Hopfield.ipynb} empleando \textbf{TensorFlow}, \textbf{NumPy}, \textbf{Pillow} y \textbf{Matplotlib}. A lo largo del estudio se abordan seis puntos clave:
+
+	\begin{itemize}[leftmargin=1.4em]
+		\item \textbf{Validación del modelo base:} ejecución íntegra de \texttt{RedHopfieldImagen} sobre patrones sintéticos de $32 \times 32$ píxeles con $35\%$ de ruido (Pregunta 1).
+		\item \textbf{Clase analítica complementaria:} creación de \texttt{AnalizadorHopfield} para trazar curvas de energía global $E$, cuantificar exactitud y distancia de Hamming, escalar a $200 \times 200$ y RGB mediante una identidad matricial equivalente, y medir saturación.
+		\item \textbf{Imágenes reales e invariancia de orden:} pruebas sobre \texttt{Circulo.jpg} y \texttt{LetraA.jpg} (Pregunta 2), seguidas del intercambio en su secuencia de almacenamiento (Pregunta 3).
+		\item \textbf{Capacidad experimental vs. teórica:} evaluación progresiva en $200 \times 200$ píxeles con figuras geométricas e imágenes complejas, contrastando los resultados frente a $P_{\max} \approx 0.138 N$ (Pregunta 4).
+		\item \textbf{Extensión cromática RGB:} representación de los canales $(R,G,B)$ en $32 \times 32 \times 3$ y $200 \times 200 \times 3$ (Pregunta 5).
+		\item \textbf{Evaluador generalizado de saturación:} algoritmo reutilizable para cualquier colección mixta de archivos \texttt{.jpg} y patrones sintéticos (Pregunta 6).
+	\end{itemize}
+
+	% -------------------- SECCIÓN 2 --------------------
+	\section{Fundamento Teórico y Diseño de Software}
+
+	\subsection{Formulación Matemática}
+
+	Dado un conjunto de $P$ vectores bipolares $p^{\mu} \in \{-1, +1\}^{N}$ ($\mu = 1, \dots, P$), donde $N = \text{alto} \times \text{ancho} \times \text{canales}$, la matriz de pesos sinápticos $W \in \mathbb{R}^{N \times N}$ sin autoconexiones ($W_{ii} = 0$) se construye mediante la \textbf{regla hebbiana}:
+	\begin{equation}
+		W = \frac{1}{N} \sum_{\mu=1}^{P} p^{\mu} (p^{\mu})^{T} - \frac{P}{N} I
+		\label{eq:hebb_rod}
+	\end{equation}
+
+	La estabilidad del sistema está gobernada por la \textbf{función de energía de Lyapunov}:
+	\begin{equation}
+		E(s) = -\frac{1}{2} s^{T} W s
+		\label{eq:lyap_rod}
+	\end{equation}
+
+	Para recuperar un patrón a partir de una entrada ruidosa $s(0)$, se aplican dos esquemas basados en $\text{sgn}(x)$ ($+1$ si $x \ge 0$ y $-1$ en caso contrario):
+	\begin{enumerate}[leftmargin=1.5em]
+		\item \textbf{Dinámica síncrona:} todas las neuronas actualizan su valor simultáneamente en cada paso mediante $s(t+1) = \text{sgn}(s(t) W)$.
+		\item \textbf{Dinámica asíncrona:} en cada época se recorren los índices $\{0, \dots, N-1\}$ en orden aleatorio y cada neurona se actualiza secuencialmente usando el estado vigente del resto, garantizando descenso monótono de $E(s)$ sin oscilaciones de periodo dos.
+	\end{enumerate}
+
+	\subsection{Integración de \texttt{RedHopfieldImagen} y \texttt{AnalizadorHopfield}}
+
+	Con el fin de respetar la arquitectura original solicitada, la clase \texttt{RedHopfieldImagen} se mantuvo sin modificaciones para escala de grises (\texttt{convert('L')}), umbralización por media y almacenamiento explícito de $W$. Sobre ella se construyó \texttt{AnalizadorHopfield}, la cual selecciona automáticamente entre dos rutas algebraicamente equivalentes:
+	\begin{itemize}[leftmargin=1.4em]
+		\item \textbf{Ruta densa ($N \le 4096$):} delega el entrenamiento, cálculo energético y recuperación directamente a una instancia interna de \texttt{RedHopfieldImagen} (p. ej., $32 \times 32 = 1024$ o $32 \times 32 \times 3 = 3072$ neuronas).
+		\item \textbf{Ruta factorizada ($N > 4096$):} en $200 \times 200$ ($N=40{,}000$) una matriz $W$ densa demandaría $6.4\text{ GB}$ por tensor, y en RGB ($N=120{,}000$) superaría $57\text{ GB}$. Al apilar los $M$ patrones en $P \in \mathbb{R}^{M \times N}$ con $P_{k,i}^2 = 1$, se evalúa la identidad exacta:
+		\begin{equation}
+			s W = \frac{1}{N}(s P^T) P - \frac{M}{N} s
+			\label{eq:fact_rod}
+		\end{equation}
+		eliminando la matriz $N \times N$ de memoria y manteniendo la actualización asíncrona exacta en complejidad $O(M)$ por neurona mediante el vector de traslape $\text{traslape} = P s$.
+	\end{itemize}
+
+	\begin{lstlisting}[caption={Implementación del modo dual (denso/factorizado) en \texttt{AnalizadorHopfield}.}]
+class AnalizadorHopfield:
+    def __init__(self, alto, ancho, canales=1, umbral_denso=4096):
+        self.alto, self.ancho, self.canales = alto, ancho, canales
+        self.N = alto * ancho * canales
+        self.modo_denso = (self.N <= umbral_denso)
+        self.red = RedHopfieldImagen(alto, ancho * canales) if self.modo_denso else None
+
+    def energia_sistema(self, estado):
+        if self.modo_denso:
+            return self.red.calcular_energia(estado)
+        s_tf = tf.reshape(tf.convert_to_tensor(estado, dtype=tf.float32), [1, self.N])
+        sp = tf.matmul(s_tf, self.patrones_tf, transpose_b=True)
+        campo = tf.matmul(sp, self.patrones_tf) / float(self.N) \
+                - (float(self.num_patrones) / float(self.N)) * s_tf
+        energia = -0.5 * tf.matmul(campo, s_tf, transpose_b=True)
+        return float(tf.reshape(energia, []).numpy())
+	\end{lstlisting}
+
+	% -------------------- SECCIÓN 3 --------------------
+	\section{Resultados Experimentales}
+
+	\subsection{Pregunta 1: Flujo Base con Patrones Sintéticos ($32 \times 32$)}
+
+	Al ejecutar \texttt{RedHopfieldImagen(32, 32)} ($N = 1024$) sin los archivos externos de ejemplo, el bloque de respaldo generó dos figuras binarias: una \textbf{cruz} y un \textbf{marco cuadrado}. Se aplicó $35\%$ de inversión aleatoria sobre la cruz y se comparó la reconstrucción síncrona frente a la asíncrona.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figs/cell_06_fig_01.png}
+		\caption{Reconstrucción del patrón sintético tipo cruz ($32 \times 32$) con $35\%$ de ruido mediante actualización síncrona y asíncrona.}
+		\label{fig:rod_p1_rec}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.80\textwidth]{figs/cell_06_fig_02.png}
+		\caption{Descenso de la energía global $E$ para los patrones sintéticos de $32 \times 32$ píxeles.}
+		\label{fig:rod_p1_ene}
+	\end{figure}
+
+	Las Figuras~\ref{fig:rod_p1_rec} y \ref{fig:rod_p1_ene} muestran que ambos métodos lograron \textbf{$100.00\%$ de similitud} ($0$ bits de error en distancia de Hamming), estabilizando la energía desde $E_0 = -40.40625$ hasta $E = -595.5$ en $2$ iteraciones.
+
+	\subsection{Pregunta 2: Recuperación de \texttt{Circulo.jpg} y \texttt{LetraA.jpg}}
+
+	Posteriormente se entrenó la red de $32 \times 32$ con las imágenes reales \texttt{Circulo.jpg} y \texttt{LetraA.jpg}. Debido a que ambas figuras poseen un fondo blanco extenso, su correlación normalizada fue de $\rho = 0.7520$. Al contaminar \texttt{Circulo.jpg} con $35\%$ de ruido, se registraron los resultados de las Figuras~\ref{fig:rod_p2_rec} y \ref{fig:rod_p2_ene}.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figs/cell_09_fig_01.png}
+		\caption{Restauración de \texttt{Circulo.jpg} ($32 \times 32$, $P=2$) ante un $35\%$ de ruido bipolar.}
+		\label{fig:rod_p2_rec}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.80\textwidth]{figs/cell_09_fig_02.png}
+		\caption{Curva energética durante la recuperación de \texttt{Circulo.jpg} ($32 \times 32$).}
+		\label{fig:rod_p2_ene}
+	\end{figure}
+
+	\begin{cajahallazgo}{Respuesta a la Pregunta 2}
+		\textbf{Sí, el círculo se recupera al $100.00\%$} con ambos algoritmos en $2$ pasos ($E: -63.6 \rightarrow -800.5$). A pesar de la correlación de $0.7520$, almacenar únicamente $P=2$ patrones en $N=1024$ neuronas mantiene una cuenca de atracción suficientemente amplia para absorber el $35\%$ de ruido.
+	\end{cajahallazgo}
+
+	\subsection{Pregunta 3: Intercambio de Patrones (\texttt{LetraA.jpg} primero)}
+
+	Al invertir la lista de entrenamiento a [\texttt{LetraA.jpg}, \texttt{Circulo.jpg}] y corromper \texttt{LetraA.jpg} con $35\%$ de ruido, la red nuevamente reconstruyó el patrón completo sin errores (Figuras~\ref{fig:rod_p3_rec} y \ref{fig:rod_p3_ene}).
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figs/cell_13_fig_01.png}
+		\caption{Recuperación de \texttt{LetraA.jpg} ($32 \times 32$, $P=2$) tras invertir el orden de presentación.}
+		\label{fig:rod_p3_rec}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.80\textwidth]{figs/cell_13_fig_02.png}
+		\caption{Evolución de energía al recuperar \texttt{LetraA.jpg} ($32 \times 32$).}
+		\label{fig:rod_p3_ene}
+	\end{figure}
+
+	\begin{cajahallazgo}{Respuesta a la Pregunta 3}
+		\textbf{Sí, la letra A también se recupera al $100.00\%$} alcanzando exactamente el mismo atractor energético ($E: -63.6 \rightarrow -800.5$ en $2$ pasos). Esto confirma la \textbf{conmutatividad} de la regla de Hebb (Ecuación~\ref{eq:hebb_rod}): el orden en que se presentan los patrones no modifica la matriz de pesos $W$.
+	\end{cajahallazgo}
+
+	\subsection{Pregunta 4: Capacidad Límite en $200 \times 200$ Píxeles y Contraste Teórico}
+
+	Para analizar la saturación de la red en alta resolución ($N = 40{,}000$ neuronas), se ejecutaron tres experimentos complementarios mediante \texttt{AnalizadorHopfield(200, 200)}.
+
+	\subsubsection{Estudio A: Catálogo de $10$ figuras geométricas ($25\%$ de ruido)}
+
+	Se evaluaron progresivamente de $P=2$ a $P=10$ patrones geométricos (Figura~\ref{fig:rod_p4a_cat}), considerando recuerdo exitoso cuando la exactitud supera el $99.0\%$. Los resultados se concentran en la Tabla~\ref{tab:rod_geom200} y las Figuras~\ref{fig:rod_p4a_cap}--\ref{fig:rod_p4a_ene}.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.94\textwidth]{figs/cell_16_fig_01.png}
+		\caption{Catálogo de 10 figuras geométricas binarizadas a $200 \times 200$ píxeles.}
+		\label{fig:rod_p4a_cat}
+	\end{figure}
+
+	\begin{table}[H]
+		\centering
+		\caption{Desempeño progresivo con patrones geométricos ($200 \times 200$, $25\%$ de ruido).}
+		\label{tab:rod_geom200}
+		\small
+		\rowcolors{2}{fondotabla}{white}
+		\begin{tabular}{clccc}
+			\toprule
+			$P$ & Patrón incorporado & Recordados ($\ge 99\%$) & Exactitud promedio (\%) & Exactitud mínima (\%) \\
+			\midrule
+			2  & \texttt{X}         & 2 / 2  & 100.0 & 100.0 \\
+			3  & \texttt{Cuadrado}  & 2 / 3  & 97.7  & 93.0  \\
+			4  & \texttt{Triangulo} & 0 / 4  & 91.3  & 85.9  \\
+			5  & \texttt{Rombo}     & 0 / 5  & 86.5  & 76.7  \\
+			6  & \texttt{Anillo}    & 0 / 6  & 85.8  & 74.7  \\
+			7  & \texttt{Barras\_V} & 1 / 7  & 87.7  & 73.6  \\
+			8  & \texttt{Barras\_H} & 2 / 8  & 89.2  & 73.6  \\
+			9  & \texttt{Ajedrez}   & 3 / 9  & 90.4  & 73.6  \\
+			10 & \texttt{Diagonal}  & 4 / 10 & 91.3  & 73.2  \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.82\textwidth]{figs/cell_16_fig_02.png}
+		\caption{Curva de capacidad experimental para el catálogo geométrico ($200 \times 200$).}
+		\label{fig:rod_p4a_cap}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_16_fig_03.png}
+			\caption{$P=2$ patrones}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_16_fig_04.png}
+			\caption{$P=3$ patrones}
+		\end{subfigure}\\[0.25cm]
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_16_fig_05.png}
+			\caption{$P=4$ patrones}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_16_fig_06.png}
+			\caption{$P=10$ patrones}
+		\end{subfigure}
+		\caption{Evolución energética del patrón \texttt{Cruz} ($200 \times 200$) conforme aumenta el número de figuras geométricas almacenadas.}
+		\label{fig:rod_p4a_ene}
+	\end{figure}
+
+	Con $P=2$ (\texttt{Cruz} y \texttt{X}) la memoria es exacta ($100.0\%$); al añadir \texttt{Cuadrado} ($P=3$) surge el primer deterioro ($93.0\%$ mín.) y en $P=4$ (\texttt{Triangulo}) todas las figuras caen en estados mezclados ($85.9\%$ mín.). Cabe destacar que los últimos cuatro patrones (\texttt{Barras\_V}, \texttt{Barras\_H}, \texttt{Ajedrez}, \texttt{Diagonal}) poseen una proporción balanceada $50\%/50\%$ de píxeles $+1/-1$, lo que reduce su correlación mutua y permite que se recuperen individualmente en $P=7\text{--}10$.
+
+	\subsubsection{Estudio B: Imágenes reales complejas ($35\%$ de ruido)}
+
+	Se procesaron las $7$ imágenes reales de la práctica a $200 \times 200$ píxeles (Figura~\ref{fig:rod_p4b_cat}). La Tabla~\ref{tab:rod_reales200} y las Figuras~\ref{fig:rod_p4b_cap}--\ref{fig:rod_cara_p7_ene} documentan el paso del recuerdo exacto al colapso por saturación.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.98\textwidth]{figs/cell_17_fig_01.png}
+		\caption{Las 7 imágenes reales del conjunto binarizadas a $200 \times 200$ píxeles.}
+		\label{fig:rod_p4b_cat}
+	\end{figure}
+
+	\begin{table}[H]
+		\centering
+		\caption{Capacidad límite con imágenes reales complejas ($200 \times 200$, $35\%$ de ruido).}
+		\label{tab:rod_reales200}
+		\small
+		\rowcolors{2}{fondotabla}{white}
+		\begin{tabular}{clccc}
+			\toprule
+			$P$ & Imagen agregada & Recordados ($\ge 99\%$) & Exactitud promedio (\%) & Exactitud mínima (\%) \\
+			\midrule
+			2 & \texttt{laberintodos.jpg} & 2 / 2 & 100.0 & 100.0 \\
+			3 & \texttt{Cara.jpg}         & 3 / 3 & 100.0 & 100.0 \\
+			4 & \texttt{estrella.jpg}     & 0 / 4 & 88.9  & 79.2  \\
+			5 & \texttt{cruz.jpg}         & 1 / 5 & 89.0  & 75.0  \\
+			6 & \texttt{Circulo.jpg}      & 0 / 6 & 78.7  & 57.8  \\
+			7 & \texttt{LetraA.jpg}       & 0 / 7 & 82.0  & 62.5  \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.82\textwidth]{figs/cell_17_fig_02.png}
+		\caption{Curva de exactitud promedio y mínima para las 7 imágenes reales ($200 \times 200$).}
+		\label{fig:rod_p4b_cap}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_17_fig_03.png}
+			\caption{$P=2$ imágenes}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_17_fig_04.png}
+			\caption{$P=3$ imágenes}
+		\end{subfigure}\\[0.25cm]
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_17_fig_05.png}
+			\caption{$P=4$ imágenes}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_17_fig_06.png}
+			\caption{$P=7$ imágenes}
+		\end{subfigure}
+		\caption{Energía global para \texttt{laberinto.jpg} ($200 \times 200$) desde $P=2$ hasta saturación en $P=7$.}
+		\label{fig:rod_p4b_ene}
+	\end{figure}
+
+	La red mantuvo una recuperación perfecta hasta \textbf{$P=3$ imágenes} (\texttt{laberinto.jpg}, \texttt{laberintodos.jpg} y \texttt{Cara.jpg}), fallando a partir de \textbf{$P=4$} (\texttt{estrella.jpg}, mínima $79.2\%$). Este contraste se aprecia directamente sobre \texttt{Cara.jpg}: en $P=3$ (Figuras~\ref{fig:rod_cara_p3} y \ref{fig:rod_cara_p3_ene}) se restaura al $100.00\%$ ($E: -2377.5 \rightarrow -26324.0$ síncrono y $-26324.2$ asíncrono en $2$ pasos), mientras que en $P=7$ (Figuras~\ref{fig:rod_cara_p7} y \ref{fig:rod_cara_p7_ene}) converge a una superposición espuria con $81.41\%$ de similitud ($E: -3583.6 \rightarrow -52701.2$ síncrono en $4$ pasos y $-52701.4$ asíncrono en $3$ pasos).
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figs/cell_17_fig_07.png}
+		\caption{Recuperación intacta de \texttt{Cara.jpg} ($200 \times 200$) con $P=3$ imágenes complejas.}
+		\label{fig:rod_cara_p3}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.78\textwidth]{figs/cell_17_fig_08.png}
+		\caption{Curva de energía de \texttt{Cara.jpg} con $P=3$ imágenes almacenadas.}
+		\label{fig:rod_cara_p3_ene}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figs/cell_17_fig_09.png}
+		\caption{Estado espurio mezclado al intentar recuperar \texttt{Cara.jpg} con $P=7$ imágenes.}
+		\label{fig:rod_cara_p7}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.78\textwidth]{figs/cell_17_fig_10.png}
+		\caption{Curva de energía de \texttt{Cara.jpg} en régimen saturado ($P=7$, $200 \times 200$).}
+		\label{fig:rod_cara_p7_ene}
+	\end{figure}
+
+	\subsubsection{Estudio C: Verificación del límite teórico ($P_{\max} \approx 0.138 N$)}
+
+	Para contrastar por qué la memoria de imágenes se satura con apenas $2\text{--}3$ elementos frente al valor teórico ($0.138 \times 40{,}000 \approx 5{,}520$), se probó \texttt{RedHopfieldImagen(32, 32)} ($N=1024$) utilizando patrones aleatorios independientes ($\pm 1$ equiprobables, $10\%$ de ruido).
+
+	\begin{table}[H]
+		\centering
+		\caption{Capacidad medida con patrones aleatorios no correlacionados en $32 \times 32$ ($N=1024$).}
+		\label{tab:rod_teorico}
+		\rowcolors{2}{fondotabla}{white}
+		\begin{tabular}{ccc}
+			\toprule
+			Patrones ($P$) & Recuperaciones exactas ($/10$) & Exactitud promedio (\%) \\
+			\midrule
+			20  & 10 / 10 & 100.0 \\
+			50  & 10 / 10 & 100.0 \\
+			80  & 10 / 10 & 100.0 \\
+			100 & 9 / 10  & 99.9  \\
+			120 & 6 / 10  & 99.4  \\
+			140 & 2 / 10  & 96.8  \\
+			160 & 2 / 10  & 94.4  \\
+			180 & 0 / 10  & 87.7  \\
+			200 & 0 / 10  & 76.2  \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.80\textwidth]{figs/cell_18_fig_01.png}
+		\caption{Validación de la cota teórica ($0.138 N \approx 141$) con vectores aleatorios en $32 \times 32$.}
+		\label{fig:rod_p4c_teo}
+	\end{figure}
+
+	Como muestran la Tabla~\ref{tab:rod_teorico} y la Figura~\ref{fig:rod_p4c_teo}, cuando los patrones son ortogonales en media la red soporta alrededor de $100\text{--}140$ patrones antes de degradarse, concordando con $0.138 N \approx 141$. En cambio, las imágenes reales comparten extensos fondos blancos ($+1$), generando fuerte correlación cruzada que deforma los mínimos de energía y reduce la capacidad útil a $2\text{--}3$ imágenes.
+
+	\subsection{Pregunta 5: Codificación y Capacidad en Color RGB}
+
+	Cada píxel en color se representó mediante tres neuronas bipolares $(R, G, B) \in \{-1, +1\}^3$ binarizadas respecto a $127.5$. Inicialmente se validó sobre \texttt{RedHopfieldImagen(32, 96)} ($32 \times 32 \times 3 = 3{,}072$ neuronas) con $P=3$ patrones (\texttt{Cruz\_Roja}, \texttt{X\_Verde}, \texttt{Cuadrado\_Azul}) y $35\%$ de ruido, obteniendo $100.00\%$ de exactitud y convergencia de $E = -162.6$ a $E = -1926.7$ en $2$ pasos (Figuras~\ref{fig:rod_rgb32_rec} y \ref{fig:rod_rgb32_ene}).
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figs/cell_21_fig_01.png}
+		\caption{Reconstrucción RGB directa sobre \texttt{RedHopfieldImagen} ($32 \times 32 \times 3$, $P=3$) para \texttt{Cruz\_Roja}.}
+		\label{fig:rod_rgb32_rec}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.78\textwidth]{figs/cell_21_fig_02.png}
+		\caption{Evolución energética para \texttt{Cruz\_Roja} RGB ($32 \times 32 \times 3$).}
+		\label{fig:rod_rgb32_ene}
+	\end{figure}
+
+	Posteriormente se evaluó el catálogo cromático completo de $9$ imágenes en $200 \times 200 \times 3$ ($N = 120{,}000$ neuronas, Figura~\ref{fig:rod_rgb_cat}) bajo $25\%$ de ruido. Los resultados están resumidos en la Tabla~\ref{tab:rod_rgb200} y las Figuras~\ref{fig:rod_rgb_cap}--\ref{fig:rod_cara_rgb_ene}.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.98\textwidth]{figs/cell_21_fig_03.png}
+		\caption{Catálogo completo de las 9 imágenes en espacio RGB ($200 \times 200 \times 3$).}
+		\label{fig:rod_rgb_cat}
+	\end{figure}
+
+	\begin{table}[H]
+		\centering
+		\caption{Evaluación progresiva en color RGB ($200 \times 200 \times 3$, $120{,}000$ neuronas, $25\%$ de ruido).}
+		\label{tab:rod_rgb200}
+		\small
+		\rowcolors{2}{fondotabla}{white}
+		\begin{tabular}{clccc}
+			\toprule
+			$P$ & Patrón RGB añadido & Recordados ($\ge 99\%$) & Exactitud promedio (\%) & Exactitud mínima (\%) \\
+			\midrule
+			2 & \texttt{X\_Verde}            & 2 / 2 & 100.0 & 100.0 \\
+			3 & \texttt{Cuadrado\_Azul}      & 3 / 3 & 100.0 & 100.0 \\
+			4 & \texttt{Triangulo\_Amarillo} & 4 / 4 & 100.0 & 100.0 \\
+			5 & \texttt{Circulo\_Magenta}    & 2 / 5 & 95.9  & 87.5  \\
+			6 & \texttt{Franjas\_RGB}        & 2 / 6 & 95.6  & 86.1  \\
+			7 & \texttt{Cara\_RGB}           & 0 / 7 & 87.9  & 75.4  \\
+			8 & \texttt{Laberinto\_RGB}      & 0 / 8 & 85.7  & 74.4  \\
+			9 & \texttt{Estrella\_RGB}       & 0 / 9 & 86.0  & 69.8  \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.82\textwidth]{figs/cell_21_fig_04.png}
+		\caption{Curva de capacidad límite en espacio RGB ($200 \times 200 \times 3$).}
+		\label{fig:rod_rgb_cap}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_21_fig_05.png}
+			\caption{$P=2$ patrones RGB}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_21_fig_06.png}
+			\caption{$P=4$ patrones RGB}
+		\end{subfigure}\\[0.25cm]
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_21_fig_07.png}
+			\caption{$P=5$ patrones RGB}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_21_fig_08.png}
+			\caption{$P=9$ patrones RGB}
+		\end{subfigure}
+		\caption{Curvas energéticas de \texttt{Cruz\_Roja} ($200 \times 200 \times 3$) en distintos niveles de carga.}
+		\label{fig:rod_rgb_ene_grid}
+	\end{figure}
+
+	Gracias a que las paletas RGB diferenciadas reducen la correlación entre los canales, la capacidad geométrica libre de error ascendió a \textbf{$P = 4$ patrones} ($100.0\%$), duplicando el umbral de $P=2$ obtenido en figuras geométricas en escala de grises. El primer olvido ocurrió en \textbf{$P = 5$} (\texttt{Circulo\_Magenta}, mínima $87.5\%$). Las Figuras~\ref{fig:rod_tri_rgb}--\ref{fig:rod_cara_rgb_ene} contrastan la recuperación exacta de \texttt{Triangulo\_Amarillo} en $P=4$ ($100.00\%$, $E: -21602.6 \rightarrow -86097.5$ en $2$ pasos) frente a la mezcla cromática espuria de \texttt{Cara\_RGB} en $P=9$ ($75.51\%$, $E: -21202.9 \rightarrow -104115.0$ síncrono en $7$ pasos y $-104115.2$ asíncrono en $5$ pasos).
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figs/cell_21_fig_09.png}
+		\caption{Recuperación exacta de \texttt{Triangulo\_Amarillo} RGB ($P=4$, $200 \times 200 \times 3$).}
+		\label{fig:rod_tri_rgb}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.78\textwidth]{figs/cell_21_fig_10.png}
+		\caption{Descenso energético de \texttt{Triangulo\_Amarillo} RGB ($P=4$).}
+		\label{fig:rod_tri_rgb_ene}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.95\textwidth]{figs/cell_21_fig_11.png}
+		\caption{Interferencia cromática al consultar \texttt{Cara\_RGB} bajo saturación ($P=9$).}
+		\label{fig:rod_cara_rgb}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.78\textwidth]{figs/cell_21_fig_12.png}
+		\caption{Curva de energía de \texttt{Cara\_RGB} con $P=9$ patrones RGB almacenados.}
+		\label{fig:rod_cara_rgb_ene}
+	\end{figure}
+
+	\subsection{Pregunta 6: Evaluación Generalizada de Saturación ($17$ Patrones)}
+
+	El método \texttt{AnalizadorHopfield.evaluar\_capacidad\_progresiva(...)} acepta secuencias arbitrarias de archivos \texttt{.jpg} y vectores generados. Para observar la transición completa hasta la saturación extrema, se procesó una lista combinada de $17$ patrones de $200 \times 200$ píxeles (las $7$ imágenes reales seguidas de los $10$ patrones geométricos) bajo $25\%$ de ruido (Tabla~\ref{tab:rod_limite17} y Figuras~\ref{fig:rod_p6_cap}--\ref{fig:rod_p6_ene}).
+
+	\begin{table}[H]
+		\centering
+		\caption{Barrido unificado de capacidad con 17 patrones combinados ($200 \times 200$, $25\%$ de ruido).}
+		\label{tab:rod_limite17}
+		\small
+		\rowcolors{2}{fondotabla}{white}
+		\begin{tabular}{clccc}
+			\toprule
+			$P$ & Elemento agregado & Recordados ($\ge 99\%$) & Exactitud promedio (\%) & Exactitud mínima (\%) \\
+			\midrule
+			2  & \texttt{laberintodos.jpg} & 2 / 2  & 100.0 & 100.0 \\
+			3  & \texttt{Cara.jpg}         & 3 / 3  & 100.0 & 100.0 \\
+			4  & \texttt{estrella.jpg}     & 1 / 4  & 94.1  & 85.8  \\
+			5  & \texttt{cruz.jpg}         & 1 / 5  & 89.0  & 75.0  \\
+			6  & \texttt{Circulo.jpg}      & 1 / 6  & 85.7  & 75.1  \\
+			7  & \texttt{LetraA.jpg}       & 0 / 7  & 82.0  & 62.5  \\
+			8  & \texttt{Geom\_Cruz}       & 0 / 8  & 79.6  & 62.9  \\
+			9  & \texttt{Geom\_X}          & 0 / 9  & 80.5  & 61.5  \\
+			10 & \texttt{Geom\_Cuadrado}   & 0 / 10 & 80.3  & 63.5  \\
+			11 & \texttt{Geom\_Triangulo}  & 0 / 11 & 80.2  & 61.7  \\
+			12 & \texttt{Geom\_Rombo}      & 0 / 12 & 81.0  & 61.1  \\
+			13 & \texttt{Geom\_Anillo}     & 0 / 13 & 79.7  & 60.4  \\
+			14 & \texttt{Geom\_Barras\_V}  & 1 / 14 & 81.1  & 60.6  \\
+			15 & \texttt{Geom\_Barras\_H}  & 2 / 15 & 82.4  & 60.6  \\
+			16 & \texttt{Geom\_Ajedrez}    & 3 / 16 & 83.4  & 60.6  \\
+			17 & \texttt{Geom\_Diagonal}   & 4 / 17 & 84.3  & 60.3  \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.84\textwidth]{figs/cell_24_fig_01.png}
+		\caption{Curva global de capacidad sobre la colección unificada de 17 patrones ($200 \times 200$).}
+		\label{fig:rod_p6_cap}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_24_fig_02.png}
+			\caption{$P=2$ patrones}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_24_fig_03.png}
+			\caption{$P=3$ patrones}
+		\end{subfigure}\\[0.25cm]
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_24_fig_04.png}
+			\caption{$P=4$ patrones}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{0.48\textwidth}
+			\includegraphics[width=\textwidth]{figs/cell_24_fig_05.png}
+			\caption{$P=17$ patrones}
+		\end{subfigure}
+		\caption{Trayectorias energéticas de \texttt{laberinto.jpg} en la prueba combinada de 17 patrones ($200 \times 200$).}
+		\label{fig:rod_p6_ene}
+	\end{figure}
+
+	El barrido global confirma que la memoria asociativa recuerda todos los patrones sin pérdida hasta \textbf{$P = 3$}, exhibiendo el inicio de interferencia en \textbf{$P = 4$} ($85.8\%$ mínimo) y estabilizándose cerca del $60\%$ mínimo al alcanzar los $17$ patrones (recuperándose únicamente los $4$ patrones balanceados al final).
+
+	% -------------------- SECCIÓN 4 --------------------
+	\section{Conclusiones}
+
+	\begin{enumerate}[leftmargin=1.5em]
+		\item \textbf{Convergencia de la energía global:} tanto el algoritmo síncrono como el asíncrono redujeron monótonamente $E(s)$, alcanzando el atractor en $2$ iteraciones en los casos no saturados; el modo asíncrono asegura además la ausencia de ciclos límite de periodo dos.
+		\item \textbf{Conmutatividad de la regla de Hebb:} el intercambio entre \texttt{Circulo.jpg} y \texttt{LetraA.jpg} produjo exactamente la misma exactitud ($100.00\%$) y energía mínima ($E = -800.5$), verificando que el orden de entrenamiento no altera la matriz $W$.
+		\item \textbf{Efecto de la correlación sobre la capacidad:} mientras que vectores aleatorios independientes en $32 \times 32$ reproducen el límite teórico clásico ($0.138 N \approx 141$ patrones), las imágenes reales en blanco y negro presentan alta correlación positiva por sus fondos claros, reduciendo la capacidad sin error a \textbf{$2\text{--}3$ imágenes} en escala de grises y \textbf{$4$ imágenes} en color RGB.
+		\item \textbf{Escalabilidad arquitectónica:} \texttt{AnalizadorHopfield} respeta íntegramente el uso de \texttt{RedHopfieldImagen} en baja dimensión y resuelve exactamente la dinámica de hasta $120{,}000$ neuronas en TensorFlow mediante evaluación factorizada sin desbordar memoria RAM.
+	\end{enumerate}
+
+\end{document}
